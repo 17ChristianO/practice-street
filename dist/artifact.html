@@ -578,6 +578,87 @@ body.simple-nav .decorative { display: none; }
 .pw-tips li { margin: .25rem 0; }
 .pw-tips summary { cursor: pointer; font-weight: 700; color: var(--accent); }
 .pw-made:empty { display: none; }
+
+/* ---------- 27. Scam phone call ----------
+   A large pretend phone on the left, live captions and tap-to-say replies on the right (stacked on small screens).
+   Every button has words as well as colour; motion stops with "reduce motion". */
+.call-promises { list-style: none; padding: 0; margin: 1.25rem 0; display: flex; flex-direction: column; gap: .8rem; }
+.call-promises li { display: flex; gap: .7rem; align-items: flex-start; }
+.call-promises .ico { width: 1.5rem; height: 1.5rem; margin-top: .1rem; color: var(--accent); }
+.call-sound { color: var(--muted); }
+.call-stage { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 760px) { .call-stage { grid-template-columns: minmax(0, 1fr); } .callphone { margin: 0 auto; min-height: 0; } .call-id { padding-top: .8rem; } .call-avatar { width: 3.6rem; height: 3.6rem; } }
+.callphone { --call-ink: #f4f6f8; position: relative; width: 100%; max-width: 17rem; min-height: 30rem; background: #15191e; color: var(--call-ink);
+  border-radius: 2.2rem; border: 8px solid #2b3038; padding: 1rem 1rem 1.4rem; display: flex; flex-direction: column; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.call-top { display: flex; justify-content: space-between; font-size: .75rem; color: #b9c0c8; font-variant-numeric: tabular-nums; }
+.call-note { margin-top: .6rem; background: #f4f6f8; color: #15191e; border-radius: .9rem; padding: .6rem .75rem; font-size: .88rem; line-height: 1.4; display: flex; flex-direction: column; gap: .2rem; animation: fade .4s ease-out; }
+.call-note[hidden] { display: none; }
+.call-id { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 1.6rem; gap: .2rem; }
+.call-avatar { width: 4.6rem; height: 4.6rem; border-radius: 50%; background: #3b4a6b; color: #fff; display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; font-size: 1.4rem; margin-bottom: .6rem; position: relative; }
+.ringing .call-avatar::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid #7fa8ea; animation: callring 1.4s ease-out infinite; }
+@keyframes callring { from { opacity: .9; transform: scale(.92); } to { opacity: 0; transform: scale(1.3); } }
+.call-name { margin: 0; font-family: var(--font-head); font-size: 1.45rem; font-weight: 500; }
+.call-number { margin: 0; color: #c9d0d8; font-variant-numeric: tabular-nums; min-height: 1.6em; }
+.call-number output { font-family: var(--font-head); font-size: 1.7rem; letter-spacing: .08em; color: var(--call-ink); }
+.call-status { margin: .4rem 0 0; font-weight: 700; color: #9fe0b4; font-variant-numeric: tabular-nums; }
+.ended .call-status { color: #f0b4ab; }
+/* little sound bars while the other person is talking */
+.call-wave { display: flex; gap: 4px; height: 1.4rem; align-items: flex-end; margin-top: .6rem; visibility: hidden; }
+.call-wave i { width: 5px; height: 30%; background: #9fe0b4; border-radius: 3px; }
+.speaking .call-wave { visibility: visible; }
+.speaking .call-wave i { animation: wave 1s ease-in-out infinite; }
+.speaking .call-wave i:nth-child(2) { animation-delay: .15s; } .speaking .call-wave i:nth-child(3) { animation-delay: .3s; } .speaking .call-wave i:nth-child(4) { animation-delay: .45s; }
+@keyframes wave { 50% { height: 100%; } }
+.call-actions { display: flex; justify-content: space-around; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+/* round call buttons with the word underneath */
+.call-btn { display: flex; flex-direction: column; align-items: center; gap: .35rem; background: none; border: 0; color: var(--call-ink); font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer; padding: 0; }
+.call-btn .ico { width: 4rem; height: 4rem; padding: 1.05rem; border-radius: 50%; color: #fff; stroke-width: 2.2; }
+.call-btn.answer .ico { background: #1e7a3c; }
+.call-btn.decline .ico, .call-btn.hangup .ico { background: #c0392b; }
+.call-btn.delete .ico { background: #4a525c; }
+.call-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 1rem; }
+.call-btn:hover .ico { filter: brightness(1.1); }
+.ringing .call-btn.answer .ico { animation: answerpulse 1.4s ease-in-out infinite; }
+@keyframes answerpulse { 50% { box-shadow: 0 0 0 10px rgba(30,122,60,.25); } }
+/* keypad for dialling 159 */
+.dialler .call-id { padding-top: .8rem; }
+.dialler .call-wave, .dialler .call-avatar { display: none; }
+.keypad { display: grid; grid-template-columns: repeat(3, 3.6rem); gap: .7rem 1.1rem; justify-content: center; width: 100%; }
+.key { width: 3.6rem; height: 3.6rem; border-radius: 50%; border: 0; background: #2f363f; color: #fff; font: inherit; font-family: var(--font-head); font-size: 1.5rem; cursor: pointer; }
+.key:hover { background: #3c444e; }
+.key:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.dial-row { display: flex; justify-content: space-around; width: 100%; margin-top: .9rem; }
+/* captions and replies */
+.captions h3 { font-size: 1.15rem; margin-bottom: .2rem; }
+.cap-hint { color: var(--muted); font-size: .95rem; }
+.cap-log { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .6rem; max-height: 17rem; overflow-y: auto; }
+.cap { border-radius: .8rem; padding: .7rem .9rem; border: 1px solid var(--line); background: var(--surface); }
+.cap-who { display: block; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.cap-text { font-size: 1.12rem; line-height: 1.5; }
+.cap-them.speaking { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.cap-you { background: var(--accent-soft); border-color: transparent; margin-left: 2rem; }
+.replies { display: flex; flex-direction: column; gap: .6rem; }
+.replies:empty { display: none; }
+.replies-q { margin: 0; font-weight: 700; }
+.reply { text-align: left; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: .8rem; padding: .8rem 1rem; font: inherit; font-size: 1.05rem; cursor: pointer; min-height: 3.2rem; }
+.reply:hover { border-color: var(--accent); }
+.reply-hang { border-color: #c0392b; color: var(--ink); font-weight: 700; }
+.reply-hang .ico { color: #c0392b; }
+.reply-again { align-self: flex-start; }
+.replies .btn { align-self: flex-start; }
+/* after the call */
+.result.calm { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+.call-text-card { background: var(--surface); border: 1px solid var(--line); border-radius: .9rem; padding: .9rem 1.1rem; max-width: 30rem; }
+.call-text-card mark { background: #fff1b8; color: #3d3000; font-weight: 700; padding: 0 .15rem; }
+.call-tip { display: flex; gap: .7rem; align-items: flex-start; background: var(--accent-soft); border-radius: var(--radius); padding: .9rem 1.1rem; margin-bottom: 1.5rem; }
+.call-tip .ico { width: 1.5rem; height: 1.5rem; color: var(--accent); margin-top: .15rem; }
+.flags { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: .7rem; }
+.flag { width: 100%; display: flex; gap: .7rem; align-items: flex-start; text-align: left; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: .8rem; padding: .85rem 1rem; font: inherit; font-size: 1.05rem; cursor: pointer; }
+.flag .ico { width: 1.35rem; height: 1.35rem; color: var(--accent); margin-top: .15rem; }
+.flag.open { border-color: var(--accent); }
+.flag-why { margin: .5rem 0 0 2.6rem; padding-left: .9rem; border-left: 4px solid var(--accent); }
+.flag-why[hidden] { display: none; }
+.shop.call { --logo: #3b4a6b; }
 </style>
 
 <div class="strip" role="banner">
@@ -736,7 +817,18 @@ body.simple-nav .decorative { display: none; }
   "help_right": "Yes, that's the right thing to do.",
   "help_wrong": "Not quite. Read why underneath, then try again.",
   "help_done": "Well done. Now you know the four steps: call your bank on one five nine, forward the text to seven seven two six, change your passwords, and tell someone. Being scammed is never your fault.",
-  "soon": "This part of Practice Street is still being built. Try Riverside GP or Penny Bank for now."
+  "soon": "This part of Practice Street is still being built. Try Riverside GP or Penny Bank for now.",
+  "call_home": "This time, the scam comes as a phone call. Someone will say they're from your bank. You'll hear them, and every word they say appears on the screen too. You never need to speak. Just tap what you would say. And you can hang up at any time.",
+  "call_ring": "Your phone is ringing, and it says Penny Bank. Answer it, and let's hear what they want.",
+  "call_declined": "Not answering a call you weren't expecting is perfectly safe. A real bank can leave a message, or you can call them back yourself. Just for practice, let's answer it this time.",
+  "call_live": "Listen to the caller, or read the captions. Tap what you would say. You can hang up at any time.",
+  "call_hungup": "Well done, you hung up. That was a scammer. Hanging up is always allowed, even when a caller sounds official. A real bank will never mind.",
+  "call_shared": "That was a scammer, and that's okay. This is why we practise. The text said the code was to add a new device. With it, the scammer could get into the bank account. Let's look at the warning signs together.",
+  "call_flags": "These are the warning signs from that call. Tap each one to find out why it matters.",
+  "call_flags_done": "You've looked at them all. Now let's practise what to do next. You call your bank yourself, on one five nine.",
+  "call_159": "Use the keypad to dial one, five, nine, then press the green call button. If you're using a landline, use a different phone, or wait a few minutes first, in case the scammer is still on the line.",
+  "call_wrongnum": "That's not one five nine. Press Delete, then try one, five, nine.",
+  "call_done": "Brilliant. If a caller ever asks you for a code, hang up, and call one five nine. Your bank will never ask you to read out a code."
 }
 </script>
 
@@ -791,7 +883,30 @@ body.simple-nav .decorative { display: none; }
   "council_declined": "You declined, which is right if you don't recognise a payment. Let's try again.",
   "council_done": "Payment done. Keep the reference number safe.",
   "help_intro": "Scams catch careful people too. Let's practise what to do next. Read Pat's story and choose.",
-  "help_done": "The four steps: call 159, forward the text to 7726, change passwords, and tell someone."
+  "help_done": "The four steps: call 159, forward the text to 7726, change passwords, and tell someone.",
+  "call_home": "A scam call is coming. Every word appears on screen, and you just tap what you'd say. You can hang up at any time.",
+  "call_declined": "Not answering is perfectly safe. Just for practice, let's answer it this time.",
+  "call_hungup": "Well done, you hung up on a scammer. Hanging up is always allowed.",
+  "call_shared": "That was a scammer, and that's okay. Let's look at the warning signs together.",
+  "call_159": "Dial one, five, nine on the keypad, then press the green call button."
+}
+</script>
+
+<!-- Scam phone call voices. tools/generate-call-voices.mjs records each line with ElevenLabs as audio/call_<id>.mp3,
+     using a different voice for each role. Lines without a clip use the browser's own voice. Keep it valid JSON. -->
+<script id="call-lines" type="application/json">
+{
+  "c_hello": { "role": "caller", "text": "Hello, is that Pat Taylor? Hi Pat, this is Mark, from the Penny Bank fraud team. We've just stopped a payment of eight hundred and forty-nine pounds ninety-nine, to an online shop. Did you make that payment?" },
+  "c_card": { "role": "caller", "text": "Right. Don't worry, we can stop it, but we need to be quick before it goes through. I can see your card ends in seven, eight, nine, nine. I'm sending a security code to your phone now. Just read it back to me, and I'll cancel the payment." },
+  "c_trust": { "role": "caller", "text": "Good question, Pat. There are a lot of scams about, which is exactly why we use the code. And your phone showed Penny Bank calling, didn't it? So, quickly now, what's the code?" },
+  "c_rush": { "role": "caller", "text": "There's no time for that, I'm afraid. If you hang up, the payment goes through and the money's gone. Stay on the line with me, and read me the code." },
+  "c_thanks": { "role": "caller", "text": "Lovely, thank you, Pat. That's all sorted now. You can delete that text. Bye bye." },
+  "l_welcome": { "role": "line159", "text": "This is a practice version of one five nine. The real one five nine is free, and puts you safely through to your bank's fraud team. Which bank would you like?" },
+  "l_other": { "role": "line159", "text": "In this practice, we can only put you through to Penny Bank. Please choose Penny Bank." },
+  "l_connect": { "role": "line159", "text": "Thank you. Connecting you to Penny Bank now." },
+  "b_hello": { "role": "bank", "text": "Penny Bank fraud team, you're speaking to James. Thank you for calling. Can you tell me what's happened?" },
+  "b_safe": { "role": "bank", "text": "You did exactly the right thing by hanging up. That call wasn't from us. We will never ask you to read out a code. Your account is safe, and I've added a note to keep an eye on it." },
+  "b_shared": { "role": "bank", "text": "Thank you for calling us so quickly. That call wasn't from us. I've blocked the new device and frozen your card, so your money is protected, and we'll send you a new card. Remember, we will never ask you to read out a code." }
 }
 </script>
 
@@ -806,7 +921,7 @@ body.simple-nav .decorative { display: none; }
   // ---------- Session state (memory only: nothing is written to storage) ----------
   const fresh = () => ({
     screen: "hub", user: {}, code: "", badges: new Set(), reason: "", day: "", time: "", ref: "",
-    scamAnswered: false, clues: new Set(), bankIdx: 0, bankScore: 0, bankAnswered: false, gpDone: false, bankDone: false, councilDone: false, helpIdx: 0, helpDone: false, pay: {}, mail: {}, mailDone: false,
+    scamAnswered: false, clues: new Set(), bankIdx: 0, bankScore: 0, bankAnswered: false, gpDone: false, bankDone: false, councilDone: false, helpIdx: 0, helpDone: false, call: {}, callDone: false, pay: {}, mail: {}, mailDone: false,
     stats: { started: Date.now(), hints: {}, slips: [], visited: new Set(), solo: null, soloResults: [] }
   });
   let S = fresh();
@@ -1010,7 +1125,7 @@ body.simple-nav .decorative { display: none; }
   function setUrl(host, path = "") { $("#url-text").innerHTML = `https://<b>${host}</b>${path}`; }
   const GP_STEPS = ["Account", "Security code", "Scam check", "Book", "Done"];
   function gpProgress(i) { return `<p class="progress">Step <b>${i + 1} of ${GP_STEPS.length}</b> · ${GP_STEPS[i]}</p>`; }
-  function taskOf(sc) { return sc.startsWith("mail") ? "mail" : sc.startsWith("gp") ? "gp" : sc.startsWith("council") ? "council" : sc === "bank" ? "bank" : sc.startsWith("help") ? "help" : null; }
+  function taskOf(sc) { return sc.startsWith("mail") ? "mail" : sc.startsWith("gp") ? "gp" : sc.startsWith("council") ? "council" : sc === "bank" ? "bank" : sc.startsWith("help") ? "help" : sc.startsWith("call") ? "call" : null; }
   function slip(text) {
     const solo = soloOn();
     S.stats.slips.push({ task: taskOf(S.screen), text: solo ? text + " (on their own)" : text });
@@ -1112,6 +1227,7 @@ body.simple-nav .decorative { display: none; }
           <button class="shop mail feature" id="shop-mail" role="listitem" type="button"><span class="logo">PM</span><span class="shop-body"><span class="tag">Start here</span><h3>Penny Mail</h3><span class="shop-task">Keep your email safe, and get back in if you're locked out</span></span><span class="shop-go">${S.mailDone ? `<span class="tag done">✓ Done</span>` : "7 min →"}</span></button>
           <button class="shop gp" id="shop-gp" role="listitem" type="button"><span class="logo">RG</span><span class="shop-body"><h3>Riverside GP</h3><span class="shop-task">Make an account and book a doctor's appointment</span></span><span class="shop-go">${S.gpDone ? `<span class="tag done">✓ Done</span>` : "5 min →"}</span></button>
           <button class="shop bank" id="shop-bank" role="listitem" type="button"><span class="logo">PB</span><span class="shop-body"><h3>Penny Bank</h3><span class="shop-task">Spot scam text messages</span></span><span class="shop-go">${S.bankDone ? `<span class="tag done">✓ Done</span>` : "3 min →"}</span></button>
+          <button class="shop call" id="shop-call" role="listitem" type="button"><span class="logo">☎</span><span class="shop-body"><span class="tag">New</span><h3>A phone call from "your bank"</h3><span class="shop-task">Answer a scam call, and practise hanging up and calling 159</span></span><span class="shop-go">${S.callDone ? `<span class="tag done">✓ Done</span>` : "5 min →"}</span></button>
           <button class="shop council" id="shop-council" role="listitem" type="button"><span class="logo">NC</span><span class="shop-body"><h3>Northbridge Council</h3><span class="shop-task">Pay a council tax bill with a card</span></span><span class="shop-go">${S.councilDone ? `<span class="tag done">✓ Done</span>` : "4 min →"}</span></button>
           <button class="shop help" id="shop-help" role="listitem" type="button"><span class="logo">?</span><span class="shop-body"><h3>Help Point</h3><span class="shop-task">What to do if you think you've been scammed</span></span><span class="shop-go">${S.helpDone ? `<span class="tag done">✓ Done</span>` : "3 min →"}</span></button>
         </div>
@@ -1122,6 +1238,7 @@ body.simple-nav .decorative { display: none; }
       $("#shop-bank").onclick = () => { S.bankIdx = 0; S.bankScore = 0; S.bankAnswered = false; go("bank"); };
       $("#shop-council").onclick = () => { S.pay = {}; go("council_home"); };
       $("#shop-help").onclick = () => { S.helpIdx = 0; go("help"); };
+      $("#shop-call").onclick = () => { S.call = {}; go("call_home"); };
       $("#see-badges")?.addEventListener("click", () => go("badges"));
       say("start");
     },
@@ -1334,7 +1451,7 @@ body.simple-nav .decorative { display: none; }
 
     badges() {
       setUrl("practice-street.test", "/my-badges"); hintSel = "#wipe";
-      const B = [["passphrase", "Aa", "Made a strong password"], ["vault", "PM", "Used a password manager"], ["passkey", "🔑", "Turned on a second lock"], ["recovered", "↺", "Got back into a locked account"], ["account", "AC", "Made an account"], ["code", "2S", "Used a security code"], ["scam", "!", "Spotted a scam"], ["booked", "GP", "Booked an appointment"], ["spotter", "★", "Scam spotter (Penny Bank)"], ["paid", "£", "Paid a bill safely"], ["aftercare", "✓", "Knows what to do after a scam"]];
+      const B = [["passphrase", "Aa", "Made a strong password"], ["vault", "PM", "Used a password manager"], ["passkey", "🔑", "Turned on a second lock"], ["recovered", "↺", "Got back into a locked account"], ["account", "AC", "Made an account"], ["code", "2S", "Used a security code"], ["scam", "!", "Spotted a scam"], ["booked", "GP", "Booked an appointment"], ["spotter", "★", "Scam spotter (Penny Bank)"], ["paid", "£", "Paid a bill safely"], ["aftercare", "✓", "Knows what to do after a scam"], ["hungup", "☎", "Hung up on a scam call"], ["call159", "159", "Called 159 to check"]];
       site.innerHTML = `
         <h1 class="mb-h">Your confidence badges</h1>
         <p class="lead">You earned ${S.badges.size} of ${B.length}. Each one is a real skill you can use on real websites.</p>
@@ -1928,6 +2045,365 @@ body.simple-nav .decorative { display: none; }
     hintAsked = true; say(lastLine); hintAsked = false;
   };
 
+  // ---------- Scam phone call ----------
+  // The pretend phone rings, a "bank" caller asks for a code, and the learner taps what they'd say.
+  // Each role has its own ElevenLabs voice (audio/call_<id>.mp3). Every word is also shown as a caption,
+  // and nothing needs speaking, so it works with the sound off, with a screen reader, and for people who can't speak.
+  const CALL = JSON.parse(document.getElementById("call-lines")?.textContent || "{}");
+  const ROLES = {
+    caller: { who: "Mark, the caller", rate: 1.04, pitch: 0.9, want: /daniel|george|arthur|ryan|oliver|male/i },
+    line159: { who: "159 practice line", rate: 0.95, pitch: 1.05, want: /libby|sonia|kate|hazel|susan|serena|female/i },
+    bank: { who: "James, Penny Bank", rate: 0.97, pitch: 1, want: /ryan|thomas|george|daniel|male/i }
+  };
+  let callManifest = null, callAudio = null, ringCtx = null, ringTimer = null, turnToken = 0;
+  fetch("audio/call-manifest.json").then(r => r.ok ? r.json() : null).then(m => { callManifest = m; }).catch(() => {});
+  function stopCallAudio() {
+    if (callAudio) { callAudio.onended = callAudio.onerror = null; callAudio.pause(); callAudio = null; }
+    ringStop();
+  }
+  // UK-style double ring made in the browser, so there's no sound file. Only with sound on.
+  function ringStart() {
+    ringStop();
+    if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!voiceOn || !audioUnlocked || !AC) return;
+    const ctx = new AC(), g = ctx.createGain(); ringCtx = ctx;
+    g.gain.value = 0; g.connect(ctx.destination);
+    [400, 450].forEach(f => { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(g); o.start(); });
+    let rings = 0;
+    const cycle = () => {
+      if (++rings > 6) { ringStop(); return; } // stop the sound after a while; the screen keeps showing the call
+      const t = ctx.currentTime;
+      [[0, .4], [.6, 1]].forEach(([a, b]) => { g.gain.setValueAtTime(.05, t + a); g.gain.setValueAtTime(0, t + b); });
+    };
+    cycle(); ringTimer = setInterval(cycle, 3000);
+  }
+  function ringStop() { if (ringTimer) clearInterval(ringTimer); ringTimer = null; if (ringCtx) { ringCtx.close().catch(() => {}); ringCtx = null; } }
+  // Plays one line: the ElevenLabs clip if there is one, otherwise the browser's voice.
+  // Resolves when it has finished (straight away with the sound off, so nobody waits for audio they can't hear).
+  function speakCall(id) {
+    const line = CALL[id], role = ROLES[line.role], v = screenVersion;
+    return new Promise(resolve => {
+      let done = false;
+      const finish = () => { if (done) return; done = true; clearTimeout(safety); $("#callphone")?.classList.remove("speaking"); resolve(); };
+      if (!voiceOn || !audioUnlocked) { done = true; resolve(); return; }
+      const safety = setTimeout(finish, line.text.length * 90 + 3000);
+      $("#callphone")?.classList.add("speaking");
+      const browser = () => {
+        // no browser voices at all (some library PCs): captions only, so nobody waits for silence
+        if (v !== screenVersion || !("speechSynthesis" in window) || !speechSynthesis.getVoices().length) return finish();
+        speechSynthesis.cancel();
+        const all = speechSynthesis.getVoices(), gb = all.filter(x => /en-GB/i.test(x.lang));
+        const u = new SpeechSynthesisUtterance(line.text);
+        u.voice = gb.find(x => role.want.test(x.name)) || gb[0] || all.find(x => /^en/i.test(x.lang)) || null;
+        u.lang = "en-GB"; u.rate = role.rate; u.pitch = role.pitch;
+        let started = false;
+        u.onstart = () => { started = true; };
+        u.onend = finish; u.onerror = finish;
+        speechSynthesis.speak(u);
+        setTimeout(() => { if (!started) finish(); }, 2500);
+      };
+      if (callManifest?.lines?.includes(id)) {
+        const a = new Audio(`audio/call_${id}.mp3`); callAudio = a;
+        a.onended = finish; a.onerror = browser;
+        a.play().catch(browser);
+      } else browser();
+    });
+  }
+  const callClock = ms => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+  const spaced = c => c.split("").join(" ");
+
+  // the phone and captions used by both calls (the scam call and the call to 159)
+  function callStage({ name, number, avatar, status }) {
+    return `<div class="call-stage">
+      <div class="callphone" id="callphone">
+        <div class="call-top" aria-hidden="true"><span>10:42</span><span>Practice phone</span></div>
+        <div class="call-note" id="call-note" hidden></div>
+        <div class="call-id">
+          <div class="call-avatar" aria-hidden="true">${avatar}</div>
+          <p class="call-name">${name}</p>
+          <p class="call-number">${number}</p>
+          <p class="call-status" id="call-status">${status}</p>
+          <div class="call-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="call-actions" id="call-actions"></div>
+      </div>
+      <section class="captions" aria-labelledby="cap-title">
+        <h3 id="cap-title">Live captions</h3>
+        <p class="cap-hint">Every word appears here. You never need to speak: tap what you would say.</p>
+        <ol class="cap-log" id="cap-log" aria-live="polite" tabindex="0" aria-label="Captions so far"></ol>
+        <div class="replies" id="replies" role="group" aria-label="What do you say?"></div>
+      </section>
+    </div>
+    <p class="sr" id="call-alert" aria-live="assertive"></p>`;
+  }
+  function addCaption(kind, text, who) {
+    const log = $("#cap-log"); if (!log) return;
+    log.querySelectorAll(".speaking").forEach(li => li.classList.remove("speaking"));
+    log.insertAdjacentHTML("beforeend", `<li class="cap cap-${kind}${kind === "you" ? "" : " speaking"}"><span class="cap-who">${esc(who)}</span><span class="cap-text">${esc(text)}</span></li>`);
+    log.scrollTop = log.scrollHeight;
+  }
+  // one turn: the other person speaks (caption + voice), then the learner's choices appear
+  // returns true if the turn finished normally (not cut short by hanging up or leaving the step)
+  async function callTurn(id, choices, onPick) {
+    const v = screenVersion, t = ++turnToken, box = $("#replies");
+    box.innerHTML = "";
+    addCaption("them", CALL[id].text, ROLES[CALL[id].role].who);
+    await speakCall(id);
+    if (v !== screenVersion || t !== turnToken) return false;
+    if (choices) showReplies(choices, onPick, id);
+    return true;
+  }
+  function showReplies(choices, onPick, lastId) {
+    const box = $("#replies");
+    box.innerHTML = `<p class="replies-q">What do you say?</p>${choices.map(([k, label]) => `<button class="reply${k === "hangup" ? " reply-hang" : ""}" type="button" data-k="${k}"${k === "hangup" ? ' id="reply-hangup"' : ""}>${esc(label)}</button>`).join("")}
+      ${lastId ? `<button class="linkbtn reply-again" id="call-again" type="button">Hear that again</button>` : ""}`;
+    box.querySelectorAll(".reply").forEach(b => b.onclick = () => {
+      const k = b.dataset.k, label = choices.find(c => c[0] === k)[1];
+      if (k !== "hangup") addCaption("you", label, "You");
+      onPick(k);
+    });
+    $("#call-again")?.addEventListener("click", () => { stopCallAudio(); speakCall(lastId); });
+    box.querySelector(".reply")?.focus({ preventScroll: true });
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function startCallTimer() {
+    const v = screenVersion, t0 = Date.now();
+    const tick = () => { const st = $("#call-status"); if (v !== screenVersion || !st || st.dataset.ended) return; st.textContent = callClock(Date.now() - t0); later(tick, 1000); };
+    tick();
+  }
+  function endCall(text) {
+    turnToken++; stopCallAudio(); if ("speechSynthesis" in window) speechSynthesis.cancel();
+    const st = $("#call-status"); st.dataset.ended = "1"; st.textContent = text;
+    $("#callphone").classList.add("ended"); $("#callphone").classList.remove("speaking");
+    $("#call-actions").innerHTML = "";
+    $("#cap-log .speaking")?.classList.remove("speaking");
+    $("#call-alert").textContent = text;
+  }
+
+  screens.call_home = () => {
+    setUrl("practice-street.test", "/phone-call"); hintSel = "#call-start";
+    site.innerHTML = `<div class="call">
+      <p class="eyebrow">Practice: a scam phone call</p>
+      <h1 class="mb-h">A phone call from "your bank"</h1>
+      <p class="lead">Many scams start with a phone call. The caller sounds friendly and official, and says they're from your bank. Let's practise what to do.</p>
+      <ul class="call-promises">
+        <li>${icon("info")}<span><b>Every word is on the screen</b>, so you can read along or turn the sound off.</span></li>
+        <li>${icon("check")}<span><b>You never need to speak.</b> Tap what you would say.</span></li>
+        <li>${icon("hangup")}<span><b>You can hang up at any time.</b> That's always allowed.</span></li>
+      </ul>
+      <p class="call-sound">Sound is <b>${voiceOn ? "on" : "off"}</b>. ${voiceOn ? "Turn your volume up to hear the caller." : "You'll read the captions. You can turn the sound on in Settings and help."}</p>
+      <button class="btn brand" id="call-start" type="button">I'm ready</button></div>`;
+    $("#call-start").onclick = () => go("call_ring");
+    say("call_home");
+  };
+
+  screens.call_ring = () => {
+    setUrl("practice-street.test", "/phone-call"); hintSel = "#call-answer";
+    const C = S.call;
+    C.code = String(Math.floor(100000 + Math.random() * 900000)); C.asked = false; C.rushed = false; C.outcome = null;
+    site.innerHTML = `<div class="call">${callStage({ name: "Penny Bank", number: "0161 496 0000", avatar: "PB", status: "Incoming call…" })}</div>`;
+    const phone = $("#callphone"), actions = $("#call-actions");
+    const ring = () => {
+      phone.classList.add("ringing");
+      actions.innerHTML = `<button class="call-btn decline" id="call-decline" type="button">Decline</button><button class="call-btn answer" id="call-answer" type="button">Answer</button>`;
+      $("#call-alert").textContent = "Incoming call from Penny Bank, 0161 496 0000. Answer or Decline.";
+      ringStart();
+      $("#call-answer").focus({ preventScroll: true });
+      $("#call-decline").onclick = decline;
+      $("#call-answer").onclick = answer;
+    };
+    const decline = () => {
+      ringStop(); phone.classList.remove("ringing"); C.declined = true;
+      $("#call-status").textContent = "Missed call";
+      actions.innerHTML = "";
+      $("#replies").innerHTML = `<p class="replies-q">You didn't answer. That's safe.</p><button class="btn brand" id="call-retry" type="button">Practise answering it</button>`;
+      hintSel = "#call-retry";
+      $("#call-retry").onclick = () => { $("#replies").innerHTML = ""; $("#call-status").textContent = "Incoming call…"; hintSel = "#call-answer"; ring(); };
+      say("call_declined");
+    };
+    const answer = () => {
+      ringStop(); stopVoice(); phone.classList.remove("ringing"); phone.classList.add("live");
+      actions.innerHTML = `<button class="call-btn hangup" id="call-hangup" type="button">Hang up</button>`;
+      $("#call-hangup").onclick = hangUp;
+      hintSel = "#call-hangup";
+      // Sam stays quiet while the caller talks; the step is shown as text only
+      lastLine = "call_live"; $("#coach-text").textContent = LINES.call_live; $("#c-more").hidden = true;
+      startCallTimer();
+      callTurn("c_hello", [["no", "No, that wasn't me."], ["unsure", "I'm not sure."], ["hangup", "Hang up"]], pick);
+    };
+    const showCode = () => {
+      const n = $("#call-note"); if (!n) return;
+      n.innerHTML = `<b>Penny Bank · now</b><span><b>${C.code}</b> is your code to <b>ADD A NEW DEVICE</b> to your account. Never share this code. We will never call to ask for it.</span>`;
+      n.hidden = false;
+    };
+    const codeChoices = () => [
+      ["read", `Read out the code: ${spaced(C.code)}`],
+      ...(C.asked ? [] : [["ask", "How do I know you're really from Penny Bank?"]]),
+      ...(C.rushed ? [] : [["callback", "I'll call the number on the back of my card."]]),
+      ["hangup", "Hang up"]
+    ];
+    function pick(k) {
+      if (k === "hangup") return hangUp();
+      if (k === "no" || k === "unsure") { later(showCode, 4200); return callTurn("c_card", codeChoices(), pick); }
+      if (k === "ask") { C.asked = true; return callTurn("c_trust", codeChoices(), pick); }
+      if (k === "callback") { C.rushed = true; return callTurn("c_rush", codeChoices(), pick); }
+      if (k === "read") {
+        C.outcome = "shared"; slip("Read out a code to a scam caller");
+        callTurn("c_thanks", null).then(ok => { if (ok) finish("The caller hung up"); });
+      }
+    }
+    function hangUp() {
+      if (C.outcome) return;
+      C.outcome = "hungup"; S.badges.add("hungup");
+      addCaption("you", "You hung up.", "You");
+      finish("Call ended");
+    }
+    function finish(text) {
+      endCall(text);
+      $("#replies").innerHTML = `<button class="btn brand" id="call-next" type="button">What just happened?</button>`;
+      hintSel = "#call-next";
+      $("#call-next").onclick = () => go("call_after");
+      $("#call-next").focus({ preventScroll: true });
+    }
+    say("call_ring");
+    later(ring, 700);
+  };
+
+  screens.call_after = () => {
+    setUrl("practice-street.test", "/phone-call/what-happened"); hintSel = "#to-flags";
+    const C = S.call, safe = C.outcome === "hungup";
+    site.innerHTML = `<div class="call">
+      <div class="big result ${safe ? "good" : "calm"}">${safe ? "✓ You hung up on a scam call" : "That was a scam call"}</div>
+      <p class="lead mt-1">${safe
+        ? "That really was a scammer, not Penny Bank. Hanging up was exactly the right thing to do."
+        : "That was a scammer, not Penny Bank. It's okay: this is practice, and lots of careful people are caught this way."}</p>
+      <h3 class="sub">What the text really said</h3>
+      <div class="call-text-card"><b>Penny Bank</b><p class="m-0b"><b>${C.code || "123456"}</b> is your code to <mark>ADD A NEW DEVICE</mark> to your account. Never share this code. <mark>We will never call to ask for it.</mark></p></div>
+      <p class="mt-1">${safe
+        ? "The code wasn't to cancel a payment. It would have let the scammer add their phone to the bank account."
+        : "The code wasn't to cancel a payment. It lets the scammer add their phone to the bank account. In real life, call 159 straight away, so your bank can stop it."}</p>
+      <button class="btn brand" id="to-flags" type="button">Spot the warning signs</button></div>`;
+    $("#to-flags").onclick = () => go("call_flags");
+    say(safe ? "call_hungup" : "call_shared");
+  };
+
+  screens.call_flags = () => {
+    setUrl("practice-street.test", "/phone-call/warning-signs"); hintSel = ".flag:not(.open)";
+    const F = [
+      ["id", "The phone screen said “Penny Bank”, 0161 496 0000", "Caller ID can be faked. A scammer can make any name or number appear, even your bank's real one."],
+      ["card", "“I can see your card ends in 7899.”", "Scammers often know a few details already, from data leaks or stolen post. Knowing them doesn't prove who someone is."],
+      ["rush", "“We need to be quick before it goes through.”", "Rushing you is a trick, so you don't stop and think. A real bank will always give you time."],
+      ["code", "“Just read it back to me.”", "Your bank will never ask you to read out a code. The text even said so. A code is only for you to type in yourself."],
+      ...(S.call.rushed ? [["noback", "“There's no time for that.” (when you offered to call back)", "Being told not to call your bank yourself is a big warning sign. A real bank is happy for you to hang up and call back."]] : [])
+    ];
+    const seen = new Set();
+    site.innerHTML = `<div class="call">
+      <p class="eyebrow">Practice: a scam phone call</p>
+      <h3>Warning signs in that call</h3>
+      <p>Tap each one to find out why it matters. <span id="flag-count">0 of ${F.length} looked at</span></p>
+      <ul class="flags">${F.map(([k, q, why]) => `<li><button class="flag" type="button" aria-expanded="false" aria-controls="why-${k}" data-k="${k}">${icon("info")}<span>${q}</span></button><p class="flag-why" id="why-${k}" hidden>${why}</p></li>`).join("")}</ul>
+      <div class="mt-2" id="flags-next" hidden><button class="btn brand" id="to-159" type="button">Practise calling 159</button></div></div>`;
+    document.querySelectorAll(".flag").forEach(b => b.onclick = () => {
+      const open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", open); b.classList.toggle("open", open); $("#why-" + b.dataset.k).hidden = !open;
+      if (open && !seen.has(b.dataset.k)) {
+        seen.add(b.dataset.k); $("#flag-count").textContent = `${seen.size} of ${F.length} looked at`;
+        if (seen.size === F.length) { $("#flags-next").hidden = false; hintSel = "#to-159"; say("call_flags_done"); }
+      }
+    });
+    $("#to-159").onclick = () => go("call_159");
+    say("call_flags");
+  };
+
+  screens.call_159 = () => {
+    setUrl("practice-street.test", "/phone-call/159"); hintSel = ".key[data-d='1']";
+    const C = S.call; let dialled = "";
+    site.innerHTML = `<div class="call">
+      <p class="eyebrow">Practice: call your bank yourself</p>
+      <h3>Dial 159</h3>
+      <div class="call-tip">${icon("info")}<p class="m-0b">159 is free and puts you through to your bank's fraud team. You can also call the number on the back of your card (on the pretend card: <b>0161 496 0000</b>). <b>On a landline?</b> Use a different phone, or wait a few minutes first, in case the scammer is still on the line.</p></div>
+      ${callStage({ name: "Keypad", number: "&nbsp;", avatar: "☎", status: "Ready to dial" })}
+    </div>`;
+    const phone = $("#callphone"), num = $(".call-number"), actions = $("#call-actions");
+    phone.classList.add("dialler");
+    $(".call-name").textContent = "";
+    num.innerHTML = `<output id="dial-display" aria-live="polite" aria-label="Number dialled"></output>`;
+    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ""];
+    actions.innerHTML = `<div class="keypad">${keys.map(d => d ? `<button class="key" type="button" data-d="${d}">${d}</button>` : "<span></span>").join("")}</div>
+      <div class="dial-row"><button class="call-btn delete" id="dial-del" type="button">Delete</button><button class="call-btn answer" id="dial-call" type="button">Call</button></div>`;
+    const show = () => { $("#dial-display").textContent = dialled.replace(/^(\d{4})(\d{3})(\d+)$/, "$1 $2 $3"); hintSel = dialled === "159" ? "#dial-call" : dialled === "" ? ".key[data-d='1']" : dialled === "1" ? ".key[data-d='5']" : dialled === "15" ? ".key[data-d='9']" : "#dial-del"; };
+    // pressing a key clears the "That's not 159" note
+    const press = d => { if (dialled.length < 11) { dialled += d; $("#replies").innerHTML = ""; show(); } };
+    actions.querySelectorAll(".key").forEach(b => b.onclick = () => press(b.dataset.d));
+    $("#dial-del").onclick = () => { dialled = dialled.slice(0, -1); show(); };
+    // typing numbers on a keyboard works too
+    $(".call").addEventListener("keydown", e => {
+      if (!phone.classList.contains("dialler")) return;
+      if (/^\d$/.test(e.key)) { press(e.key); e.preventDefault(); }
+      else if (e.key === "Backspace") { dialled = dialled.slice(0, -1); show(); e.preventDefault(); }
+    });
+    $("#dial-call").onclick = () => {
+      if (dialled !== "159" && dialled !== "01614960000") {
+        slip(`Dialled ${dialled || "nothing"} instead of 159`);
+        $("#replies").innerHTML = `<p class="replies-q">That's not 159. Press Delete, then dial 1, 5, 9.</p>`;
+        say("call_wrongnum"); return;
+      }
+      C.via = dialled === "159" ? "159" : "card";
+      phone.classList.remove("dialler"); phone.classList.add("live");
+      $(".call-avatar").textContent = C.via === "159" ? "159" : "PB";
+      $(".call-name").textContent = C.via === "159" ? "159" : "Penny Bank";
+      num.textContent = C.via === "159" ? "Free fraud line (practice)" : "0161 496 0000";
+      actions.innerHTML = `<button class="call-btn hangup" id="call-hangup" type="button">Hang up</button>`;
+      $("#call-hangup").onclick = () => { $("#replies").innerHTML = `<p class="replies-q">Stay on the line to talk to your bank. Or press Hang up again to stop.</p>`; $("#call-hangup").onclick = () => go("call_159"); };
+      hintSel = "#replies .reply";
+      lastLine = "call_live"; $("#coach-text").textContent = "You're calling your bank. Read the captions, and tap what you would say."; $("#c-more").hidden = true;
+      $("#replies").innerHTML = "";
+      startCallTimer();
+      if (C.via === "159") callTurn("l_welcome", bankChoices(), onBank); else toBank();
+    };
+    const bankChoices = () => [["pb", "Penny Bank"], ["nb", "Northbridge Building Society"], ["other", "Another bank"]];
+    function onBank(k) {
+      if (k !== "pb") return callTurn("l_other", bankChoices(), onBank);
+      callTurn("l_connect", null).then(ok => { if (ok) toBank(); });
+    }
+    function toBank() {
+      $(".call-avatar").textContent = "PB"; $(".call-name").textContent = "Penny Bank";
+      const told = C.outcome === "shared" ? "Someone called saying they were you. I read out a code to them." : "Someone called saying they were you. They asked for a code, so I hung up.";
+      callTurn("b_hello", [["tell", told]], () => {
+        callTurn(C.outcome === "shared" ? "b_shared" : "b_safe", null).then(ok => {
+          if (!ok) return;
+          S.badges.add("call159"); S.callDone = true;
+          endCall("Call ended");
+          $("#replies").innerHTML = `<button class="btn brand" id="call-done" type="button">Finish</button>`;
+          hintSel = "#call-done";
+          $("#call-done").onclick = () => go("call_done");
+          $("#call-done").focus({ preventScroll: true });
+        });
+      });
+    }
+    show();
+    say("call_159");
+  };
+
+  screens.call_done = () => {
+    setUrl("practice-street.test", "/phone-call/done"); hintSel = "#cl-badges";
+    site.innerHTML = `<div class="call">
+      <div class="big result good">✓ You know what to do on a scam call</div>
+      <h3 class="sub">Keep this somewhere safe</h3>
+      <div class="panel keep-card"><ol>
+        <li><b>Your bank will never ask you to read out a code</b>, or your PIN, or to move your money.</li>
+        <li><b>Hang up.</b> It's always allowed, even if they sound official.</li>
+        <li><b>Call 159</b>, or the number on the back of your card. On a landline, use another phone or wait a few minutes.</li>
+        <li><b>Caller ID can be faked.</b> A call can show your bank's name and still be a scam.</li>
+      </ol></div>
+      <div class="real mt-2"><div class="panel"><h4>Real help</h4><ul><li><a href="https://www.stopscamsuk.org.uk/159" target="_blank" rel="noopener">Stop Scams UK: 159 ↗</a></li></ul></div></div>
+      <div class="row mt-3"><button class="btn brand" id="cl-badges" type="button">See my badges</button><button class="btn ghost" id="cl-home" type="button">Back to the street</button></div></div>`;
+    $("#cl-badges").onclick = () => go("badges");
+    $("#cl-home").onclick = () => go("hub");
+    say("call_done");
+  };
+
   // ---------- Privacy panel and helper view ----------
   const IDLE_MIN = 15; let lastActive = Date.now();
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { lastActive = Date.now(); }, true));
@@ -1968,7 +2444,7 @@ body.simple-nav .decorative { display: none; }
   }
   function openHelper() {
     audioUnlocked = true;
-    const T = [["mail", "Protect your email (Penny Mail)", S.mailDone], ["gp", "Book a GP appointment", S.gpDone], ["bank", "Scam spotter (Penny Bank)", S.bankDone], ["council", "Pay council tax", S.councilDone], ["help", "What to do after a scam (Help Point)", S.helpDone]];
+    const T = [["mail", "Protect your email (Penny Mail)", S.mailDone], ["gp", "Book a GP appointment", S.gpDone], ["bank", "Scam spotter (Penny Bank)", S.bankDone], ["council", "Pay council tax", S.councilDone], ["help", "What to do after a scam (Help Point)", S.helpDone], ["call", "Scam phone call", S.callDone]];
     const cur = taskOf(S.screen);
     const mins = Math.max(1, Math.round((Date.now() - S.stats.started) / 60000));
     const totalHints = Object.values(S.stats.hints).reduce((a, b) => a + b, 0);
@@ -2033,6 +2509,8 @@ body.simple-nav .decorative { display: none; }
     back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+    phone: '<path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 006 6l1.5-2 4.5 1.5v3a2 2 0 01-2 2A17 17 0 014.5 5a2 2 0 012-2z"/>',
+    hangup: '<g transform="rotate(135 12 12)"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 006 6l1.5-2 4.5 1.5v3a2 2 0 01-2 2A17 17 0 014.5 5a2 2 0 012-2z"/></g>',
     person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
     bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z"/>'
   };
@@ -2044,6 +2522,7 @@ body.simple-nav .decorative { display: none; }
     "b-home": "home", "md-home": "home", "hp-home": "home", "step-back": "back", "step-retry": "repeat",
     "see-badges": "award", "to-badges": "award", "md-badges": "award", "co-badges": "award", "hp-badges": "award", "bk-badges": "award",
     "v-save": "lock", "m-check": "shield",
+    "call-answer": "phone", "call-decline": "hangup", "call-hangup": "hangup", "reply-hangup": "hangup", "dial-call": "phone", "dial-del": "back", "call-again": "repeat", "cl-home": "home", "cl-badges": "award",
     "solo-hint": "bulb", "gp-solo": "person", "md-solo": "person", "solo-gp": "person", "solo-mail": "person"
   };
   function iconFor(b) {
@@ -2078,6 +2557,7 @@ body.simple-nav .decorative { display: none; }
 
   function render() {
     screenVersion++;
+    stopCallAudio();
     $("#phone-dock").classList.remove("hint-target");
     stopVoice();
     closeSheet();

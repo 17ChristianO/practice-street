@@ -34,6 +34,20 @@ Opening the file directly (file://) works too, but the ElevenLabs clips won't lo
     ELEVENLABS_API_KEY=sk_... node tools/generate-voice.mjs mail_home # just one line after editing it
 Optional: `VOICE_ID=...` to change the voice. Commit the `audio/` folder afterwards.
 
+## Scam phone call (ElevenLabs, several voices)
+The pretend phone rings with a call from "Penny Bank". The caller asks for a code; the learner taps what they'd say
+(they never need to speak), hangs up, looks at the warning signs, then practises dialling 159.
+- Every word appears as a live caption, so it works with the sound off, with a screen reader, and for people who can't speak.
+- The call's lines are in the `<script id="call-lines">` block. Each line has a role: `caller`, `line159` or `bank`.
+- Record them with a different ElevenLabs voice per role:
+
+      ELEVENLABS_API_KEY=sk_... node tools/generate-call-voices.mjs           # all call lines
+      ELEVENLABS_API_KEY=sk_... node tools/generate-call-voices.mjs c_hello   # one line after editing it
+
+  This writes `audio/call_<id>.mp3` and `audio/call-manifest.json`. Change voices with `CALLER_VOICE_ID`,
+  `LINE159_VOICE_ID` or `BANK_VOICE_ID`. Without clips, the call uses the browser's voices, or captions only.
+- Sam's new lines (`call_*` in coach-lines and coach-short) are recorded with `generate-voice.mjs` as usual.
+
 ## Adding a task
 1. Add coach lines to the JSON block.
 2. Add screen functions to `screens` (use `say("line_id")`, `sms(from, html)` for the phone, `hintSel` for "Show me where").
