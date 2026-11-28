@@ -42,3 +42,5 @@ Optional: `VOICE_ID=...` to change the voice. Commit the `audio/` folder afterwa
 ## Team workflow
 Pull before you start (`git pull`), commit small, push often. Don't add inline `style=""` attributes; add a class in `css/styles.css` instead.
 After changing anything, run `node tools/build-artifact.mjs` so the live demo copy matches.
+
+Password words: "Make one for me" uses the EFF long wordlist (CC BY 3.0, https://www.eff.org/dice), filtered to 4–8 letter words.
