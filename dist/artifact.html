@@ -712,6 +712,14 @@ body.auth-page { min-height: 100vh; background: var(--bg); box-shadow: inset 0 0
 @media (max-width: 520px) { .conf-scale { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .conf-result .ico { color: var(--accent); }
 .app-setup .stack > .btn { align-self: flex-start; }
+
+/* ---------- 27. Home page: Your progress ---------- */
+.progress-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
+.pp-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.pp-head h2 { margin: 0; font-size: 1.25rem; }
+.pp-badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.pp-badges li { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--line); border-radius: 999px; padding: .25rem .8rem .25rem .3rem; font-size: .9rem; font-weight: 700; }
+.pp-badges .medal { width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-family: var(--font-head); font-size: .8rem; }
 </style>
 
 <div class="strip" role="banner">
@@ -3645,6 +3653,17 @@ var qrcode = function() {
     if (link) { e.preventDefault(); $("#" + link.dataset.field)?.focus(); }
   });
 
+  // Home page "Your progress": places done and badges earned. Kept in memory only, like everything else.
+  function progressPanel() {
+    const done = [S.mailDone, S.gpDone, S.bankDone, S.callDone, S.councilDone, S.helpDone].filter(Boolean).length;
+    const earned = BADGE_LIST.filter(([k]) => S.badges.has(k));
+    return `<section class="progress-panel mt-3" aria-labelledby="pp-title">
+      <div class="pp-head"><h2 id="pp-title">Your progress</h2><button class="btn ghost" id="see-badges" type="button">See my badges</button></div>
+      <p class="m-0b"><b>${done} of 6</b> places done · <b>${earned.length} of ${BADGE_LIST.length}</b> badges earned</p>
+      ${earned.length ? `<ul class="pp-badges">${earned.map(([, m, t]) => `<li><span class="medal" aria-hidden="true">${m}</span>${t}</li>`).join("")}</ul>` : `<p class="help m-0b">Finish a place to earn your first badge.</p>`}
+    </section>`;
+  }
+  const BADGE_LIST = [["passphrase", "Aa", "Made a strong password"], ["vault", "PM", "Used a password manager"], ["passkey", "🔑", "Turned on a second lock"], ["recovered", "↺", "Got back into a locked account"], ["account", "AC", "Made an account"], ["code", "2S", "Used a security code"], ["scam", "!", "Spotted a scam"], ["booked", "GP", "Booked an appointment"], ["spotter", "★", "Scam spotter (Penny Bank)"], ["paid", "£", "Paid a bill safely"], ["aftercare", "✓", "Knows what to do after a scam"], ["hungup", "☎", "Hung up on a scam call"], ["call159", "159", "Called 159 to check"], ["ownphone", "📱", "Used my own phone for 2-step"]];
   const screens = {
     hub() {
       setUrl("practice-street.test"); hintSel = !S.mailDone ? "#shop-mail" : !S.gpDone ? "#shop-gp" : "#shop-bank";
@@ -3663,7 +3682,7 @@ var qrcode = function() {
           <button class="shop council" id="shop-council" role="listitem" type="button"><span class="logo">NC</span><span class="shop-body"><h3>Northbridge Council</h3><span class="shop-task">Pay a council tax bill with a card</span></span><span class="shop-go">${S.councilDone ? `<span class="tag done">✓ Done</span>` : "4 min →"}</span></button>
           <button class="shop help" id="shop-help" role="listitem" type="button"><span class="logo">?</span><span class="shop-body"><h3>Help Point</h3><span class="shop-task">What to do if you think you've been scammed</span></span><span class="shop-go">${S.helpDone ? `<span class="tag done">✓ Done</span>` : "3 min →"}</span></button>
         </div>
-        ${S.badges.size ? `<p class="mt-3">You have <b>${S.badges.size}</b> confidence badge${S.badges.size > 1 ? "s" : ""}. <button class="btn ghost" id="see-badges" type="button">See my badges</button></p>` : ""}`;
+        ${progressPanel()}`;
       $("#begin")?.addEventListener("click", () => { audioUnlocked = true; $("#begin").remove(); say("start"); });
       $("#shop-gp").onclick = () => go("gp_home");
       $("#shop-mail").onclick = () => { S.mail = {}; go("mail_home"); };
@@ -3883,7 +3902,7 @@ var qrcode = function() {
 
     badges() {
       setUrl("practice-street.test", "/my-badges"); hintSel = "#wipe";
-      const B = [["passphrase", "Aa", "Made a strong password"], ["vault", "PM", "Used a password manager"], ["passkey", "🔑", "Turned on a second lock"], ["recovered", "↺", "Got back into a locked account"], ["account", "AC", "Made an account"], ["code", "2S", "Used a security code"], ["scam", "!", "Spotted a scam"], ["booked", "GP", "Booked an appointment"], ["spotter", "★", "Scam spotter (Penny Bank)"], ["paid", "£", "Paid a bill safely"], ["aftercare", "✓", "Knows what to do after a scam"], ["hungup", "☎", "Hung up on a scam call"], ["call159", "159", "Called 159 to check"], ["ownphone", "📱", "Used my own phone for 2-step"]];
+      const B = BADGE_LIST;
       site.innerHTML = `
         <h1 class="mb-h">Your confidence badges</h1>
         <p class="lead">You earned ${S.badges.size} of ${B.length}. Each one is a real skill you can use on real websites.</p>
@@ -5048,7 +5067,6 @@ var qrcode = function() {
       <button class="menu-item" id="mn-solo" type="button"><span>Try it on your own<small>Do a task again without Sam's help</small></span><span class="val">→</span></button>
       <button class="menu-item" id="mn-how" type="button"><span>How Practice Street works<small>Sam, the pretend phone, and getting help</small></span><span class="val">→</span></button>
       <button class="menu-item" id="mn-helper" type="button"><span>Helper view<small>For a family member, tutor or volunteer</small></span><span class="val">→</span></button>
-      <button class="menu-item" id="mn-badges" type="button"><span>My badges<small>What you've practised so far</small></span><span class="val">${S.badges.size}</span></button>
     </div>`);
     $("#mn-a11y").onclick = () => { closeSheet(); const t = $("#a11y-toggle"), pnl = $("#a11y-panel"); if (pnl && pnl.hidden) t.click(); pnl?.querySelector("button, input")?.focus(); };
     $("#mn-how").onclick = () => sheet("How Practice Street works", `<ul class="how-list">
@@ -5062,7 +5080,6 @@ var qrcode = function() {
     $("#mn-voice").onclick = () => { toggleVoice(); $("#mn-voice .val").textContent = voiceOn ? "On" : "Off"; };
     $("#mn-helper").onclick = openHelper;
     $("#mn-solo").onclick = openSoloMenu;
-    $("#mn-badges").onclick = () => { closeSheet(); go("badges"); };
   }
   $("#t-menu").onclick = openMenu;
   $("#t-privacy").onclick = openPrivacy;
