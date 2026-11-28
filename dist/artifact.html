@@ -405,6 +405,13 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 
 /* "Show me where" needs a dark outline here, as yellow is hard to see on white */
 .svc-gov .hint-target { outline: 4px solid var(--ink) !important; box-shadow: 0 0 0 10px var(--svc-focus); }
+
+/* ---------- 20. Help Point (what to do after a scam) ---------- */
+.help { --logo: #4a5f7a; }
+.choices.one-col { grid-template-columns: minmax(0, 1fr); }
+.choice:disabled { cursor: default; opacity: .55; }
+.choice[aria-pressed="true"]:disabled { opacity: 1; }
+.keep-card ol { margin: 0 0 1rem; padding-left: 1.3rem; display: flex; flex-direction: column; gap: .6rem; }
 </style>
 
 <div class="strip" role="banner">
@@ -516,6 +523,10 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
   "council_approve": "Look at your phone. Your bank wants to check it's really you paying. If the amount and the name are right, press Approve.",
   "council_declined": "You pressed Decline, so the payment stopped. That's exactly right if you didn't recognise it. This time it's you paying, so let's try again.",
   "council_done": "Payment done! You've paid your council tax online. Keep the reference number in case you need it.",
+  "help_intro": "This is the Help Point. Here we practise what to do if a scam does catch you out. It happens to clever, careful people every day, and acting quickly makes a big difference. Read Pat's story, then choose what Pat should do.",
+  "help_right": "Yes, that's the right thing to do.",
+  "help_wrong": "Not quite. Read why underneath, then try again.",
+  "help_done": "Well done. Now you know the four steps: call your bank on one five nine, forward the text to seven seven two six, change your passwords, and tell someone. Being scammed is never your fault.",
   "soon": "This part of Practice Street is still being built. Try Riverside GP or Penny Bank for now."
 }
 </script>
@@ -530,7 +541,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
   // ---------- Session state (memory only: nothing is written to storage) ----------
   const fresh = () => ({
     screen: "hub", user: {}, code: "", badges: new Set(), reason: "", day: "", time: "", ref: "",
-    scamAnswered: false, clues: new Set(), bankIdx: 0, bankScore: 0, bankAnswered: false, gpDone: false, bankDone: false, councilDone: false, pay: {}, mail: {}, mailDone: false,
+    scamAnswered: false, clues: new Set(), bankIdx: 0, bankScore: 0, bankAnswered: false, gpDone: false, bankDone: false, councilDone: false, helpIdx: 0, helpDone: false, pay: {}, mail: {}, mailDone: false,
     stats: { started: Date.now(), hints: {}, slips: [], visited: new Set() }
   });
   let S = fresh();
@@ -623,7 +634,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
   function setUrl(host, path = "") { $("#url-text").innerHTML = `https://<b>${host}</b>${path}`; }
   const GP_STEPS = ["Account", "Security code", "Scam check", "Book", "Done"];
   function gpProgress(i) { return `<p class="progress">Step <b>${i + 1} of ${GP_STEPS.length}</b> · ${GP_STEPS[i]}</p>`; }
-  function taskOf(sc) { return sc.startsWith("mail") ? "mail" : sc.startsWith("gp") ? "gp" : sc.startsWith("council") ? "council" : sc === "bank" ? "bank" : null; }
+  function taskOf(sc) { return sc.startsWith("mail") ? "mail" : sc.startsWith("gp") ? "gp" : sc.startsWith("council") ? "council" : sc === "bank" ? "bank" : sc.startsWith("help") ? "help" : null; }
   function slip(text) { S.stats.slips.push({ task: taskOf(S.screen), text }); }
   const MAIL_STEPS = ["New address", "Password", "Second lock", "Backup codes", "Locked out", "Back in"];
   function mailProgress(i) { return `<p class="progress">Step <b>${i + 1} of ${MAIL_STEPS.length}</b> · ${MAIL_STEPS[i]}</p>`; }
@@ -693,6 +704,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
           <button class="shop gp" id="shop-gp" role="listitem" type="button"><span class="logo">RG</span><span class="shop-body"><h3>Riverside GP</h3><span class="shop-task">Make an account and book a doctor's appointment</span></span><span class="shop-go">${S.gpDone ? `<span class="tag done">✓ Done</span>` : "5 min →"}</span></button>
           <button class="shop bank" id="shop-bank" role="listitem" type="button"><span class="logo">PB</span><span class="shop-body"><h3>Penny Bank</h3><span class="shop-task">Spot scam text messages</span></span><span class="shop-go">${S.bankDone ? `<span class="tag done">✓ Done</span>` : "3 min →"}</span></button>
           <button class="shop council" id="shop-council" role="listitem" type="button"><span class="logo">NC</span><span class="shop-body"><h3>Northbridge Council</h3><span class="shop-task">Pay a council tax bill with a card</span></span><span class="shop-go">${S.councilDone ? `<span class="tag done">✓ Done</span>` : "4 min →"}</span></button>
+          <button class="shop help" id="shop-help" role="listitem" type="button"><span class="logo">?</span><span class="shop-body"><h3>Help Point</h3><span class="shop-task">What to do if you think you've been scammed</span></span><span class="shop-go">${S.helpDone ? `<span class="tag done">✓ Done</span>` : "3 min →"}</span></button>
         </div>${chip(S.councilDone, true)}<span class="shop-task">About 4 minutes</span></div></button>
         </div>
         ${S.badges.size ? `<p class="mt-3">You have <b>${S.badges.size}</b> confidence badge${S.badges.size > 1 ? "s" : ""}. <button class="btn ghost" id="see-badges" type="button">See my badges</button></p>` : ""}`;
@@ -701,6 +713,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
       $("#shop-mail").onclick = () => { S.mail = {}; go("mail_home"); };
       $("#shop-bank").onclick = () => { S.bankIdx = 0; S.bankScore = 0; S.bankAnswered = false; go("bank"); };
       $("#shop-council").onclick = () => { S.pay = {}; go("council_home"); };
+      $("#shop-help").onclick = () => { S.helpIdx = 0; go("help"); };
       $("#see-badges")?.addEventListener("click", () => go("badges"));
       say("start");
     },
@@ -898,7 +911,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 
     badges() {
       setUrl("practice-street.test", "/my-badges"); hintSel = "#wipe";
-      const B = [["passphrase", "Aa", "Made a strong password"], ["vault", "PM", "Used a password manager"], ["passkey", "🔑", "Turned on a second lock"], ["recovered", "↺", "Got back into a locked account"], ["account", "AC", "Made an account"], ["code", "2S", "Used a security code"], ["scam", "!", "Spotted a scam"], ["booked", "GP", "Booked an appointment"], ["spotter", "★", "Scam spotter (Penny Bank)"], ["paid", "£", "Paid a bill safely"]];
+      const B = [["passphrase", "Aa", "Made a strong password"], ["vault", "PM", "Used a password manager"], ["passkey", "🔑", "Turned on a second lock"], ["recovered", "↺", "Got back into a locked account"], ["account", "AC", "Made an account"], ["code", "2S", "Used a security code"], ["scam", "!", "Spotted a scam"], ["booked", "GP", "Booked an appointment"], ["spotter", "★", "Scam spotter (Penny Bank)"], ["paid", "£", "Paid a bill safely"], ["aftercare", "✓", "Knows what to do after a scam"]];
       site.innerHTML = `
         <h1 class="mb-h">Your confidence badges</h1>
         <p class="lead">You earned ${S.badges.size} of ${B.length}. Each one is a real skill you can use on real websites.</p>
@@ -1223,6 +1236,61 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
       say("council_done");
     },
 
+    help() {
+      setUrl("practice-street.test", "/help-point");
+      const Q = [
+        { story: "Pat got a text: <i>“Your parcel couldn't be delivered. Pay £1.45 here.”</i> Pat pressed the link and typed in their bank card details. A minute later, Pat realised it was a scam.", q: "What should Pat do first?",
+          opts: [["Wait and see if any money goes missing", "Waiting gives the scammer time. Every minute counts."], ["Phone the bank straight away on 159", ""], ["Reply to the text and ask for the money back", "Replying tells the scammer your number is live, and they won't give anything back."]], right: 1,
+          why: "159 is a free number that connects you safely to most UK banks. The bank can freeze the card before money is taken." },
+        { story: "The bank has frozen Pat's card. The scam text is still on Pat's phone.", q: "What should Pat do with the text?",
+          opts: [["Press the link again to check it", "Pressing it again could put more information at risk."], ["Keep it, just in case", "Keeping it doesn't help, and it's easy to press by accident."], ["Forward it to 7726, then delete it", ""]], right: 2,
+          why: "7726 is free. It spells SPAM on a keypad, and phone companies use it to block scam numbers for everyone." },
+        { story: "Pat uses the same password for email and online shopping.", q: "What should Pat do about passwords?",
+          opts: [["Change the email password first, and turn on 2-step", ""], ["Nothing, they only took card details", "Scammers often try the same details on other accounts."], ["Write the password on the fridge", "Anyone in the house could see it."]], right: 0,
+          why: "Your email can reset all your other passwords, so protect it first. Use three random words and a second lock." },
+        { story: "Pat feels embarrassed and wants to forget about it.", q: "Who should Pat tell?",
+          opts: [["No one. It's too embarrassing", "Scams happen to careful, clever people. Keeping quiet only helps the scammer."], ["A family member or friend, and the police fraud line", ""], ["Only the scammer", "Never contact the scammer."]], right: 1,
+          why: "Reporting helps stop the scammer hurting someone else. The police fraud reporting line is 0300 123 2040, or report online." }
+      ];
+      const q = Q[S.helpIdx];
+      if (!q) {
+        S.helpDone = true; S.badges.add("aftercare"); hintSel = "#hp-badges";
+        site.innerHTML = `<div class="help"><div class="site-head"><div class="logo">?</div><h2>Help Point<small>What to do after a scam</small></h2></div>
+          <h3>Keep this card somewhere safe</h3>
+          <div class="panel keep-card"><ol>
+            <li><b>Call your bank on 159.</b> Free, and it gets your card stopped fast.</li>
+            <li><b>Forward scam texts to 7726</b>, then delete them.</li>
+            <li><b>Change your passwords</b>, starting with your email. Turn on 2-step.</li>
+            <li><b>Tell someone you trust</b>, and report it: 0300 123 2040.</li>
+          </ol><p class="m-0b">Being scammed is never your fault.</p></div>
+          <div class="real mt-2"><div class="panel"><h4>Real help</h4><ul><li><a href="https://www.stopscamsuk.org.uk/159" target="_blank" rel="noopener">Stop Scams UK: 159 ↗</a></li><li><a href="https://www.ncsc.gov.uk/collection/phishing-scams/report-scam-text-message" target="_blank" rel="noopener">NCSC: report a scam text ↗</a></li><li><a href="https://www.ageuk.org.uk/information-advice/money-legal/scams-fraud/" target="_blank" rel="noopener">Age UK: scams advice ↗</a></li></ul></div></div>
+          <div class="row mt-3"><button class="btn brand" id="hp-badges" type="button">See my badges</button><button class="btn ghost" id="hp-home" type="button">Back to the street</button></div></div>`;
+        $("#hp-badges").onclick = () => go("badges"); $("#hp-home").onclick = () => go("hub");
+        say("help_done"); return;
+      }
+      hintSel = ".choice";
+      site.innerHTML = `<div class="help"><div class="site-head"><div class="logo">?</div><h2>Help Point<small>What to do after a scam</small></h2></div>
+        <p class="progress">Question <b>${S.helpIdx + 1} of ${Q.length}</b></p>
+        <div class="panel mb-1">${q.story}</div>
+        <h3>${q.q}</h3>
+        <div class="choices one-col" role="group" aria-label="Answers">${q.opts.map(([t], i) => `<button class="choice" type="button" data-i="${i}">${t}</button>`).join("")}</div>
+        <div id="hp-res" class="mt-1"></div></div>`;
+      document.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+        const i = +b.dataset.i;
+        if (i === q.right) {
+          document.querySelectorAll(".choice").forEach(x => { x.disabled = true; x.setAttribute("aria-pressed", x === b); });
+          $("#hp-res").innerHTML = `<div class="result good">✓ ${q.opts[i][0]}</div><p class="mt-1">${q.why}</p><button class="btn brand" id="hp-next" type="button">Next</button>`;
+          hintSel = "#hp-next"; say("help_right");
+          $("#hp-next").onclick = () => { S.helpIdx++; render(); };
+        } else {
+          slip(`Help Point: chose "${q.opts[i][0]}"`); b.disabled = true;
+          $("#hp-res").innerHTML = `<div class="result bad">Not quite.</div><p class="mt-1">${q.opts[i][1]}</p>`;
+          say("help_wrong");
+        }
+      });
+      if (S.helpIdx === 0) say("help_intro");
+    },
+
     bank() {
       setUrl("penny-bank.test", "/scam-spotter");
       const M = [
@@ -1311,11 +1379,11 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
   }
   function openHelper() {
     audioUnlocked = true;
-    const T = [["mail", "Protect your email (Penny Mail)", S.mailDone], ["gp", "Book a GP appointment", S.gpDone], ["bank", "Scam spotter (Penny Bank)", S.bankDone], ["council", "Pay council tax", S.councilDone]];
+    const T = [["mail", "Protect your email (Penny Mail)", S.mailDone], ["gp", "Book a GP appointment", S.gpDone], ["bank", "Scam spotter (Penny Bank)", S.bankDone], ["council", "Pay council tax", S.councilDone], ["help", "What to do after a scam (Help Point)", S.helpDone]];
     const cur = taskOf(S.screen);
     const mins = Math.max(1, Math.round((Date.now() - S.stats.started) / 60000));
     const totalHints = Object.values(S.stats.hints).reduce((a, b) => a + b, 0);
-    const next = !S.mailDone ? "Protect your email with Penny Mail" : !S.gpDone ? "Book a GP appointment" : !S.bankDone ? "Scam spotter" : !S.councilDone ? "Pay council tax" : "Try a real account together, side by side";
+    const next = !S.mailDone ? "Protect your email with Penny Mail" : !S.gpDone ? "Book a GP appointment" : !S.bankDone ? "Scam spotter" : !S.councilDone ? "Pay council tax" : !S.helpDone ? "What to do after a scam" : "Try a real account together, side by side";
     sheet("Helper view", `
       <p>For a family member, tutor or volunteer sitting with the learner. Read it together, then close it. Nothing here is saved.</p>
       <div class="shield-grid"><div class="shield"><b>Time practising</b><span>${mins} min</span></div><div class="shield"><b>Badges</b><span>${S.badges.size}</span></div><div class="shield"><b>"Show me where" used</b><span>${totalHints}×</span></div></div>
