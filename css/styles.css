@@ -407,3 +407,9 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 .choice:disabled { cursor: default; opacity: .55; }
 .choice[aria-pressed="true"]:disabled { opacity: 1; }
 .keep-card ol { margin: 0 0 1rem; padding-left: 1.3rem; display: flex; flex-direction: column; gap: .6rem; }
+
+/* ---------- 21. Coach extras: voice button, "Tell me more" ---------- */
+.voice-btn { color: var(--ink); }
+.voice-btn[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+.more-btn { margin-top: .4rem; font-size: .95rem; }
+.coach-more { margin: .5rem 0 0; padding-top: .5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .98rem; }

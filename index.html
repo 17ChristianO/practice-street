@@ -34,9 +34,12 @@
       <div>
         <div class="coach-name">Sam, your coach</div>
         <p class="coach-text" id="coach-text"></p>
+        <button class="linkbtn more-btn" id="c-more" type="button" hidden aria-expanded="false">Tell me more</button>
+        <p class="coach-more" id="coach-more" hidden></p>
       </div>
       <div class="coach-actions">
-        <button class="btn-small" id="c-again" type="button">Say that again</button>
+        <button class="btn-small voice-btn" id="c-voice" type="button" aria-pressed="true">🔊 Voice on</button>
+        <button class="btn-small" id="c-again" type="button">Repeat</button>
         <button class="btn-small" id="c-show" type="button">Show me where</button>
       </div>
     </div>
@@ -127,10 +130,66 @@
 }
 </script>
 
+<!-- Short versions Sam says first ("Tell me more" shows the full line above). Recorded as audio/s_<id>.mp3. -->
+<script id="coach-short" type="application/json">
+{
+  "start": "Hello, I'm Sam. Everything here is pretend, so you can't break anything. Let's start with email. Press Penny Mail.",
+  "mail_home": "Your email unlocks all your other accounts, so let's protect it. Press Create a free email address.",
+  "mail_create": "Choose your new email address. You can press one of the ideas.",
+  "mail_pass": "Make a password from three random words, like Puddle Orange Kettle. Wait for the meter to turn green.",
+  "mail_vault": "A password manager can remember this for you. Press Save password.",
+  "mail_vault_no": "That's fine. A password manager is there if you want one later.",
+  "mail_inbox": "This is your inbox. Your account needs more protection. Press Do my security check.",
+  "mail_phish": "Careful, this email is fake. The sender's address has a number one instead of an L.",
+  "mail_2sv": "Let's add a second lock, so your password alone isn't enough. Press Set up a passkey.",
+  "mail_passkey": "Look at your phone. Press the fingerprint to say yes.",
+  "mail_passkey_done": "Done. Now you can sign in with your fingerprint, and scam websites can't steal it.",
+  "mail_backup": "These backup codes get you in if you lose your phone. Write them on paper, then tick the box.",
+  "mail_secure": "Your email is well protected now. Next, let's practise getting back in if you're locked out.",
+  "mail_later": "Imagine it's two weeks later and you've forgotten your password. Press Try to sign in.",
+  "mail_signin": "Try your password. If it doesn't work, press Forgot password.",
+  "mail_wrongpass": "That's okay. Press Forgot password, under the box.",
+  "mail_scam": "A text says it's Penny Mail support, asking for your code. What should you do?",
+  "mail_scam_right": "Exactly right. Nobody genuine will ever ask you to send them a code.",
+  "mail_scam_wrong": "That's why we practise. Never send a code to anyone. Real support won't ask for it.",
+  "mail_newpass": "Make a new password, three new random words.",
+  "mail_done": "You're back in, all by yourself, and you didn't fall for the fake support message.",
+  "privacy": "This shows everything held right now. Nothing is saved or sent anywhere.",
+  "helper": "This view is for a family member, tutor or volunteer to talk the practice through with you.",
+  "gp_home": "This is a pretend doctor's surgery. The padlock at the top means it's private. Press Book an appointment.",
+  "gp_signin": "You need an account to book. You don't have one yet, so press Create an account.",
+  "form_intro": "Fill in the form, or press the yellow button to use pretend details.",
+  "f_email": "Your email address. It always has an at sign in the middle.",
+  "f_password": "Make a password that's hard to guess. Three random words work well.",
+  "code_sent": "Look at your phone. Type the six number code from the text into the box.",
+  "code_ok": "You're in. Remember: never tell anyone that code, even if they phone you.",
+  "scam_arrives": "Another text has arrived, saying it's from your bank. Is it real, or a scam?",
+  "scam_right": "Well spotted. Now tap the three parts that look wrong.",
+  "scam_wrong": "It's actually a scam. Let's find the clues. Tap the three parts that look wrong.",
+  "scam_done": "You found all three. Don't press links like this. Now let's finish booking.",
+  "book_reason": "Choose the reason closest to yours. There's no wrong answer.",
+  "book_done": "Your appointment is booked. Look at your phone for the text.",
+  "badges": "Well done. These badges show what you've practised. When you're ready, try the real thing with someone you trust.",
+  "bank_intro": "For each message, decide: is it safe, or a scam?",
+  "council_home": "Let's pay a council tax bill. Press Pay council tax.",
+  "council_ref": "Type the account number from the top right of the pretend bill.",
+  "council_ref_wrong": "That doesn't match. Look at the top right of the bill. It starts with nine.",
+  "council_amount": "Choose how much to pay, then press Continue.",
+  "council_card": "Check the padlock, then copy the pretend card's numbers into the boxes.",
+  "council_cvv": "The security code is the three numbers on the back. Never type your PIN online.",
+  "council_approve": "Look at your phone. If the amount and name are right, press Approve.",
+  "council_declined": "You declined, which is right if you don't recognise a payment. Let's try again.",
+  "council_done": "Payment done. Keep the reference number safe.",
+  "help_intro": "Scams catch careful people too. Let's practise what to do next. Read Pat's story and choose.",
+  "help_done": "The four steps: call 159, forward the text to 7726, change passwords, and tell someone."
+}
+</script>
+
 <script>
 (() => {
   "use strict";
   const LINES = JSON.parse(document.getElementById("coach-lines").textContent);
+  const SHORT = JSON.parse(document.getElementById("coach-short").textContent);
   const $ = (s, r = document) => r.querySelector(s);
   const site = $("#site");
 
@@ -176,17 +235,28 @@
       return true;
     } catch (e) { return false; }
   }
-  async function say(id) {
+  async function say(id, full) {
     lastLine = id;
-    const text = LINES[id] || "";
-    $("#coach-text").textContent = text;
+    const long = LINES[id] || "", brief = SHORT[id];
+    const more = $("#c-more"), moreText = $("#coach-more");
     stopVoice();
+    $("#coach-text").textContent = full || !brief ? long : brief;
+    more.textContent = "Tell me more"; more.hidden = !brief || !!full; more.setAttribute("aria-expanded", "false");
+    moreText.hidden = true; moreText.textContent = long;
     if (!voiceOn || !audioUnlocked) return;
-    const ok = await playClip(id);
-    if (!ok && lastLine === id) browserSpeak(text);
+    const clip = !full && brief ? "s_" + id : id;
+    let ok = await playClip(clip);
+    if (!ok && clip !== id && lastLine === id) ok = await playClip(id);
+    if (!ok && lastLine === id) browserSpeak(full || !brief ? long : brief);
   }
+  $("#c-more").onclick = () => {
+    audioUnlocked = true;
+    say(lastLine, true);
+  };
   $("#c-again").onclick = () => { audioUnlocked = true; say(lastLine); };
-  function toggleVoice() { voiceOn = !voiceOn; audioUnlocked = true; voiceOn ? say(lastLine) : stopVoice(); }
+  function syncVoiceBtn() { const b = $("#c-voice"); b.setAttribute("aria-pressed", voiceOn); b.textContent = voiceOn ? "🔊 Voice on" : "🔇 Voice off"; }
+  function toggleVoice() { voiceOn = !voiceOn; audioUnlocked = true; syncVoiceBtn(); voiceOn ? say(lastLine) : stopVoice(); }
+  $("#c-voice").onclick = toggleVoice;
   document.addEventListener("pointerdown", () => { audioUnlocked = true; }, { once: true, capture: true });
 
   // ---------- Text size ----------
@@ -984,7 +1054,7 @@
       <p>For a family member, tutor or volunteer sitting with the learner. Read it together, then close it. Nothing here is saved.</p>
       <div class="shield-grid"><div class="shield"><b>Time practising</b><span>${mins} min</span></div><div class="shield"><b>Badges</b><span>${S.badges.size}</span></div><div class="shield"><b>"Show me where" used</b><span>${totalHints}×</span></div></div>
       <div class="table-wrap"><table class="htable"><thead><tr><th>Task</th><th>Status</th><th>Hints</th></tr></thead><tbody>
-      ${T.map(([k, n, d]) => `<tr><td>${n}</td><td>${d ? `<span class="chip done">Finished</span>` : cur === k ? `<span class="chip go">In progress</span>` : `<span class="chip">Not started</span>`}</td><td>${S.stats.hints[k] || 0}</td></tr>`).join("")}
+      ${T.map(([k, n, d]) => `<tr><td>${n}</td><td>${d ? `<span class="chip done">Finished</span>` : (cur === k ? `<span class="chip go">In progress</span>` : `<span class="chip">Not started</span>`)}</td><td>${S.stats.hints[k] || 0}</td></tr>`).join("")}
       </tbody></table></div>
       <h3 class="sub">Worth talking about</h3>
       ${S.stats.slips.length ? `<ul>${S.stats.slips.map(x => `<li>${esc(x.text)}</li>`).join("")}</ul>` : `<p>No slips so far. Ask what felt easy and what felt confusing.</p>`}
