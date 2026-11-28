@@ -15,6 +15,12 @@ and every verification message is simulated on an on-screen pretend phone.
 Any static server also works: `npx serve .` or `python3 -m http.server`.
 Opening the file directly (file://) works too, but the ElevenLabs clips won't load that way.
 
+## Practice navigation
+- **Back** returns to the previous step and restores form entries. On the first step it returns to the street.
+- **Retry this step** restarts the current step while keeping earlier steps. Quiz answers are reset without counting points twice.
+- Navigation history is memory-only and is cleared on Home or Wipe.
+- Run navigation checks with `node tools/test-navigation.cjs`.
+
 ## What's in it
 - `index.html`: the app's markup and JavaScript. Each screen is a function in the `screens` object.
 - `css/styles.css`: all styling, in numbered sections (tokens, layout, coach, phone, forms, each task, menu). Design rule: one accent colour, one filled button per screen, no flashing.
