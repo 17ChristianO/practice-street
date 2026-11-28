@@ -285,3 +285,118 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 .center { text-align: center; }
 .between { justify-content: space-between; }
 .code-loose { letter-spacing: .15em; }
+
+/* ---------- 19. Public-service look (Riverside GP and Northbridge Council only) ----------
+   Follows GOV.UK Design System patterns (layout, buttons, errors, focus) so learners
+   practise on the look of real public-service sites. No GOV.UK branding, crown or font.
+   Everything is scoped to .svc-gov so the other tasks don't change. */
+.svc-gov {
+  /* swap the colour tokens for strong black-on-white, in light and dark mode */
+  --ink: #0b0c0c; --muted: #505a5f; --line: #b1b4b6; --surface: #ffffff; --bg: #f3f2f1;
+  --accent: #1d70b8; --accent-ink: #ffffff; --accent-soft: #f3f2f1;
+  --good: #00703c; --good-soft: #ffffff; --bad: #d4351c; --bad-soft: #ffffff;
+  --svc-focus: #ffdd00;
+  background: var(--surface); color: var(--ink); font-size: 1rem; line-height: 1.5;
+  color-scheme: light;
+}
+.site:has(> .svc-gov) { background: #ffffff; }
+.svc-gov h3 { font-family: var(--font-body); font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin-bottom: 1.25rem; }
+.svc-gov h4 { font-family: var(--font-body); font-weight: 700; }
+.svc-gov p { max-width: 38em; }
+.svc-gov .lead { font-size: 1.2rem; }
+.svc-gov .stack { gap: 1.6rem; }
+
+/* service header: the site's own name, a thick coloured line under it */
+.svc-gov .site-head { border-bottom: 8px solid var(--logo); padding-bottom: .8rem; margin-bottom: 1rem; }
+.svc-gov .site-head h2 { font-family: var(--font-body); font-weight: 700; font-size: 1.3rem; }
+.svc-gov .site-head small { color: var(--muted); }
+
+/* "Step 2 of 5" caption above the page heading */
+.svc-gov .progress { color: var(--muted); font-size: 1.1rem; margin: 0 0 .3rem; }
+.svc-gov .progress b { color: var(--muted); font-weight: 400; }
+
+/* Back link, top left of each step */
+.svc-back { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; padding: .35rem 0; margin: 0 0 1.25rem;
+  color: var(--ink); text-decoration: underline; text-underline-offset: .15em; font-size: .95rem; cursor: pointer; min-height: 2.75rem; }
+.svc-back::before { content: ""; width: .45em; height: .45em; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.svc-back:hover { text-decoration-thickness: 3px; }
+
+/* Links and focus: yellow highlight with a black bar underneath */
+.svc-gov a { color: var(--accent); text-underline-offset: .15em; }
+.svc-gov :focus-visible { outline: 3px solid var(--svc-focus); outline-offset: 0; box-shadow: 0 0 0 6px var(--ink); }
+.svc-gov a:focus-visible, .svc-gov .svc-back:focus-visible, .svc-gov .linkbtn:focus-visible, .svc-gov .clue:focus-visible {
+  outline: 3px solid transparent; background: var(--svc-focus); color: var(--ink); box-shadow: 0 -2px var(--svc-focus), 0 4px var(--ink); text-decoration: none; }
+
+/* Buttons: green primary with a dark shadow, grey secondary */
+.svc-gov .btn { background: #00703c; color: #ffffff; border: 2px solid transparent; border-radius: 0; box-shadow: 0 2px 0 #002d18;
+  padding: .5rem 1rem .4rem; font-weight: 400; font-size: 1.05rem; line-height: 1.2; min-height: 2.6rem; margin-bottom: 2px; }
+.svc-gov .btn:hover { background: #005a30; }
+.svc-gov .btn:active { transform: translateY(2px); box-shadow: none; }
+.svc-gov .btn.ghost { background: #f3f2f1; color: var(--ink); border-color: transparent; box-shadow: 0 2px 0 #929191; }
+.svc-gov .btn.ghost:hover { background: #dbdad9; }
+/* Sam's "fill it in for me" helpers stay yellow (the coach says "the yellow button"),
+   which also shows they belong to the practice, not to the pretend website */
+.svc-gov .btn.helper { background: #fbe9a6; color: var(--ink); border-color: transparent; box-shadow: 0 2px 0 #8a7420; }
+.svc-gov .btn.helper:hover { background: #f5db7a; }
+.svc-gov .stack > .btn { align-self: flex-start; }
+.svc-gov .btn:focus-visible { outline: 3px solid transparent; outline-offset: 0; background: var(--svc-focus); color: var(--ink); border-color: var(--svc-focus); box-shadow: 0 2px 0 var(--ink); }
+.svc-gov .btn:disabled { opacity: .5; }
+.svc-gov .btn:disabled:active { transform: none; box-shadow: 0 2px 0 #002d18; }
+/* start button on the first page, with an arrow */
+.svc-gov .btn.svc-start { font-weight: 700; font-size: 1.2rem; padding: .6rem 1.1rem .5rem; }
+.svc-gov .btn.svc-start::after { content: "→"; font-size: 1.3em; line-height: 1; }
+
+/* Form fields: label above, grey hint under it, wide black-bordered box */
+.svc-gov .field { gap: .3rem; }
+.svc-gov .field label { font-weight: 700; font-size: 1.1rem; }
+.svc-gov .field .help { color: var(--muted); font-size: 1rem; }
+.svc-gov .field input, .svc-gov .field select { border: 2px solid var(--ink); border-radius: 0; padding: .4rem .5rem; font-size: 1.05rem; min-height: 2.5rem; max-width: 32rem; background: #ffffff; color: var(--ink); }
+.svc-gov .field input:focus, .svc-gov .field select:focus { outline: 3px solid var(--svc-focus); outline-offset: 0; border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.svc-gov .field.ok input { border-color: var(--ink); }
+.svc-gov .code-input { font-family: var(--font-body); letter-spacing: .3em; font-size: 1.3rem !important; max-width: 11rem !important; }
+.svc-gov .checks { color: var(--muted); font-size: 1rem; }
+.svc-gov .checks li.met { color: var(--good); }
+
+/* Errors: a summary box at the top, and a red bar beside each wrong field */
+.svc-error-summary { border: 5px solid var(--bad); padding: 1rem 1.1rem; margin-bottom: 1.6rem; }
+.svc-error-summary:focus { outline: 3px solid var(--svc-focus); outline-offset: 0; }
+.svc-error-title { font-family: var(--font-body); font-weight: 700; font-size: 1.35rem; margin: 0 0 .8rem; }
+.svc-error-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.svc-error-list a { color: var(--bad); font-weight: 700; }
+.svc-gov .field.svc-field-error { border-left: 5px solid var(--bad); padding-left: .8rem; }
+.svc-gov .field.svc-field-error input { border-color: var(--bad); }
+.svc-gov .field.svc-field-error input:focus { border-color: var(--ink); }
+.svc-error-msg { color: var(--bad); font-weight: 700; margin: 0; }
+
+/* Choices look like radio buttons */
+.svc-gov .choices, .svc-gov .days { display: flex; flex-direction: column; gap: .6rem; }
+.svc-gov .times { gap: .6rem 1.5rem; }
+.svc-gov .choice, .svc-gov .time { position: relative; background: none; color: var(--ink); border: 0; border-radius: 0; padding: .45rem .5rem .45rem 3.1rem;
+  min-height: 2.6rem; text-align: left; font-size: 1.05rem; font-weight: 400; }
+.svc-gov .choice::before, .svc-gov .time::before { content: ""; position: absolute; left: 0; top: .1rem; width: 2.2rem; height: 2.2rem; border: 2px solid var(--ink); border-radius: 50%; background: #ffffff; box-sizing: border-box; }
+.svc-gov .choice[aria-pressed="true"], .svc-gov .time[aria-pressed="true"] { background: none; color: var(--ink); font-weight: 400; }
+.svc-gov .choice[aria-pressed="true"]::after, .svc-gov .time[aria-pressed="true"]::after { content: ""; position: absolute; left: .55rem; top: .65rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--ink); }
+.svc-gov .choice:focus-visible, .svc-gov .time:focus-visible { outline: 3px solid transparent; box-shadow: none; }
+.svc-gov .choice:focus-visible::before, .svc-gov .time:focus-visible::before { border-width: 4px; box-shadow: 0 0 0 4px var(--svc-focus); }
+.svc-gov .choice small { color: var(--muted); font-size: 1rem; }
+
+/* Panels become inset text; booking and payment details become a summary list */
+.svc-gov .panel { border: 0; border-left: 10px solid var(--line); border-radius: 0; padding: .6rem 1rem; }
+.svc-gov .panel:has(> dl.summary) { border-left: 0; padding: 0; }
+.svc-gov dl.summary { gap: 0; }
+.svc-gov dl.summary dt, .svc-gov dl.summary dd { padding: .6rem 1rem .6rem 0; border-bottom: 1px solid var(--line); }
+.svc-gov dl.summary dt { color: var(--ink); font-weight: 700; }
+.svc-gov dl.summary dd { font-weight: 400; }
+
+/* Messages: a green confirmation panel on the last page, a bordered note elsewhere */
+.svc-gov .result { border-radius: 0; }
+.svc-gov .result.good { background: #ffffff; color: var(--ink); border: 5px solid var(--good); }
+.svc-gov .result.bad { background: #ffffff; color: var(--ink); border-left: 5px solid var(--bad); }
+.svc-gov .result.big.good { background: var(--good); color: #ffffff; border: 0; padding: 1.75rem 1.25rem; text-align: center; font-size: 1.9rem; }
+
+/* scam check card stays readable on white */
+.svc-gov .scam-card { border-radius: 0; border: 0; border-left: 10px solid var(--line); background: var(--bg); }
+.svc-gov .scam-sms { border-radius: 0; }
+
+/* "Show me where" needs a dark outline here, as yellow is hard to see on white */
+.svc-gov .hint-target { outline: 4px solid var(--ink) !important; box-shadow: 0 0 0 10px var(--svc-focus); }

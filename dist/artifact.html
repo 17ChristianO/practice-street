@@ -290,6 +290,121 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 .center { text-align: center; }
 .between { justify-content: space-between; }
 .code-loose { letter-spacing: .15em; }
+
+/* ---------- 19. Public-service look (Riverside GP and Northbridge Council only) ----------
+   Follows GOV.UK Design System patterns (layout, buttons, errors, focus) so learners
+   practise on the look of real public-service sites. No GOV.UK branding, crown or font.
+   Everything is scoped to .svc-gov so the other tasks don't change. */
+.svc-gov {
+  /* swap the colour tokens for strong black-on-white, in light and dark mode */
+  --ink: #0b0c0c; --muted: #505a5f; --line: #b1b4b6; --surface: #ffffff; --bg: #f3f2f1;
+  --accent: #1d70b8; --accent-ink: #ffffff; --accent-soft: #f3f2f1;
+  --good: #00703c; --good-soft: #ffffff; --bad: #d4351c; --bad-soft: #ffffff;
+  --svc-focus: #ffdd00;
+  background: var(--surface); color: var(--ink); font-size: 1rem; line-height: 1.5;
+  color-scheme: light;
+}
+.site:has(> .svc-gov) { background: #ffffff; }
+.svc-gov h3 { font-family: var(--font-body); font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin-bottom: 1.25rem; }
+.svc-gov h4 { font-family: var(--font-body); font-weight: 700; }
+.svc-gov p { max-width: 38em; }
+.svc-gov .lead { font-size: 1.2rem; }
+.svc-gov .stack { gap: 1.6rem; }
+
+/* service header: the site's own name, a thick coloured line under it */
+.svc-gov .site-head { border-bottom: 8px solid var(--logo); padding-bottom: .8rem; margin-bottom: 1rem; }
+.svc-gov .site-head h2 { font-family: var(--font-body); font-weight: 700; font-size: 1.3rem; }
+.svc-gov .site-head small { color: var(--muted); }
+
+/* "Step 2 of 5" caption above the page heading */
+.svc-gov .progress { color: var(--muted); font-size: 1.1rem; margin: 0 0 .3rem; }
+.svc-gov .progress b { color: var(--muted); font-weight: 400; }
+
+/* Back link, top left of each step */
+.svc-back { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; padding: .35rem 0; margin: 0 0 1.25rem;
+  color: var(--ink); text-decoration: underline; text-underline-offset: .15em; font-size: .95rem; cursor: pointer; min-height: 2.75rem; }
+.svc-back::before { content: ""; width: .45em; height: .45em; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.svc-back:hover { text-decoration-thickness: 3px; }
+
+/* Links and focus: yellow highlight with a black bar underneath */
+.svc-gov a { color: var(--accent); text-underline-offset: .15em; }
+.svc-gov :focus-visible { outline: 3px solid var(--svc-focus); outline-offset: 0; box-shadow: 0 0 0 6px var(--ink); }
+.svc-gov a:focus-visible, .svc-gov .svc-back:focus-visible, .svc-gov .linkbtn:focus-visible, .svc-gov .clue:focus-visible {
+  outline: 3px solid transparent; background: var(--svc-focus); color: var(--ink); box-shadow: 0 -2px var(--svc-focus), 0 4px var(--ink); text-decoration: none; }
+
+/* Buttons: green primary with a dark shadow, grey secondary */
+.svc-gov .btn { background: #00703c; color: #ffffff; border: 2px solid transparent; border-radius: 0; box-shadow: 0 2px 0 #002d18;
+  padding: .5rem 1rem .4rem; font-weight: 400; font-size: 1.05rem; line-height: 1.2; min-height: 2.6rem; margin-bottom: 2px; }
+.svc-gov .btn:hover { background: #005a30; }
+.svc-gov .btn:active { transform: translateY(2px); box-shadow: none; }
+.svc-gov .btn.ghost { background: #f3f2f1; color: var(--ink); border-color: transparent; box-shadow: 0 2px 0 #929191; }
+.svc-gov .btn.ghost:hover { background: #dbdad9; }
+/* Sam's "fill it in for me" helpers stay yellow (the coach says "the yellow button"),
+   which also shows they belong to the practice, not to the pretend website */
+.svc-gov .btn.helper { background: #fbe9a6; color: var(--ink); border-color: transparent; box-shadow: 0 2px 0 #8a7420; }
+.svc-gov .btn.helper:hover { background: #f5db7a; }
+.svc-gov .stack > .btn { align-self: flex-start; }
+.svc-gov .btn:focus-visible { outline: 3px solid transparent; outline-offset: 0; background: var(--svc-focus); color: var(--ink); border-color: var(--svc-focus); box-shadow: 0 2px 0 var(--ink); }
+.svc-gov .btn:disabled { opacity: .5; }
+.svc-gov .btn:disabled:active { transform: none; box-shadow: 0 2px 0 #002d18; }
+/* start button on the first page, with an arrow */
+.svc-gov .btn.svc-start { font-weight: 700; font-size: 1.2rem; padding: .6rem 1.1rem .5rem; }
+.svc-gov .btn.svc-start::after { content: "→"; font-size: 1.3em; line-height: 1; }
+
+/* Form fields: label above, grey hint under it, wide black-bordered box */
+.svc-gov .field { gap: .3rem; }
+.svc-gov .field label { font-weight: 700; font-size: 1.1rem; }
+.svc-gov .field .help { color: var(--muted); font-size: 1rem; }
+.svc-gov .field input, .svc-gov .field select { border: 2px solid var(--ink); border-radius: 0; padding: .4rem .5rem; font-size: 1.05rem; min-height: 2.5rem; max-width: 32rem; background: #ffffff; color: var(--ink); }
+.svc-gov .field input:focus, .svc-gov .field select:focus { outline: 3px solid var(--svc-focus); outline-offset: 0; border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.svc-gov .field.ok input { border-color: var(--ink); }
+.svc-gov .code-input { font-family: var(--font-body); letter-spacing: .3em; font-size: 1.3rem !important; max-width: 11rem !important; }
+.svc-gov .checks { color: var(--muted); font-size: 1rem; }
+.svc-gov .checks li.met { color: var(--good); }
+
+/* Errors: a summary box at the top, and a red bar beside each wrong field */
+.svc-error-summary { border: 5px solid var(--bad); padding: 1rem 1.1rem; margin-bottom: 1.6rem; }
+.svc-error-summary:focus { outline: 3px solid var(--svc-focus); outline-offset: 0; }
+.svc-error-title { font-family: var(--font-body); font-weight: 700; font-size: 1.35rem; margin: 0 0 .8rem; }
+.svc-error-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.svc-error-list a { color: var(--bad); font-weight: 700; }
+.svc-gov .field.svc-field-error { border-left: 5px solid var(--bad); padding-left: .8rem; }
+.svc-gov .field.svc-field-error input { border-color: var(--bad); }
+.svc-gov .field.svc-field-error input:focus { border-color: var(--ink); }
+.svc-error-msg { color: var(--bad); font-weight: 700; margin: 0; }
+
+/* Choices look like radio buttons */
+.svc-gov .choices, .svc-gov .days { display: flex; flex-direction: column; gap: .6rem; }
+.svc-gov .times { gap: .6rem 1.5rem; }
+.svc-gov .choice, .svc-gov .time { position: relative; background: none; color: var(--ink); border: 0; border-radius: 0; padding: .45rem .5rem .45rem 3.1rem;
+  min-height: 2.6rem; text-align: left; font-size: 1.05rem; font-weight: 400; }
+.svc-gov .choice::before, .svc-gov .time::before { content: ""; position: absolute; left: 0; top: .1rem; width: 2.2rem; height: 2.2rem; border: 2px solid var(--ink); border-radius: 50%; background: #ffffff; box-sizing: border-box; }
+.svc-gov .choice[aria-pressed="true"], .svc-gov .time[aria-pressed="true"] { background: none; color: var(--ink); font-weight: 400; }
+.svc-gov .choice[aria-pressed="true"]::after, .svc-gov .time[aria-pressed="true"]::after { content: ""; position: absolute; left: .55rem; top: .65rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--ink); }
+.svc-gov .choice:focus-visible, .svc-gov .time:focus-visible { outline: 3px solid transparent; box-shadow: none; }
+.svc-gov .choice:focus-visible::before, .svc-gov .time:focus-visible::before { border-width: 4px; box-shadow: 0 0 0 4px var(--svc-focus); }
+.svc-gov .choice small { color: var(--muted); font-size: 1rem; }
+
+/* Panels become inset text; booking and payment details become a summary list */
+.svc-gov .panel { border: 0; border-left: 10px solid var(--line); border-radius: 0; padding: .6rem 1rem; }
+.svc-gov .panel:has(> dl.summary) { border-left: 0; padding: 0; }
+.svc-gov dl.summary { gap: 0; }
+.svc-gov dl.summary dt, .svc-gov dl.summary dd { padding: .6rem 1rem .6rem 0; border-bottom: 1px solid var(--line); }
+.svc-gov dl.summary dt { color: var(--ink); font-weight: 700; }
+.svc-gov dl.summary dd { font-weight: 400; }
+
+/* Messages: a green confirmation panel on the last page, a bordered note elsewhere */
+.svc-gov .result { border-radius: 0; }
+.svc-gov .result.good { background: #ffffff; color: var(--ink); border: 5px solid var(--good); }
+.svc-gov .result.bad { background: #ffffff; color: var(--ink); border-left: 5px solid var(--bad); }
+.svc-gov .result.big.good { background: var(--good); color: #ffffff; border: 0; padding: 1.75rem 1.25rem; text-align: center; font-size: 1.9rem; }
+
+/* scam check card stays readable on white */
+.svc-gov .scam-card { border-radius: 0; border: 0; border-left: 10px solid var(--line); background: var(--bg); }
+.svc-gov .scam-sms { border-radius: 0; }
+
+/* "Show me where" needs a dark outline here, as yellow is hard to see on white */
+.svc-gov .hint-target { outline: 4px solid var(--ink) !important; box-shadow: 0 0 0 10px var(--svc-focus); }
 </style>
 
 <div class="strip" role="banner">
@@ -527,6 +642,42 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
   const coHead = `<div class="site-head"><div class="logo">NC</div><h2>Northbridge Council<small>Council tax, bins and local services</small></h2></div>`;
   const gpHead = `<div class="site-head"><div class="logo">RG</div><h2>Riverside GP<small>Riverside Medical Practice · Practice Street</small></h2></div>`;
 
+  // ---------- Public-service look (GP and Council): back link and error summary ----------
+  const backLink = to => `<button class="svc-back" type="button" data-back="${to}">Back</button>`;
+  const errBox = `<div class="svc-error-summary" id="err-sum" tabindex="-1" aria-labelledby="err-title" hidden></div>`;
+  // show the "There is a problem" box and a red message by each wrong field
+  // list is [[inputId, message], ...]; an empty list clears everything
+  function showErrors(list) {
+    document.querySelectorAll(".svc-field-error").forEach(f => f.classList.remove("svc-field-error"));
+    document.querySelectorAll(".svc-error-msg").forEach(m => m.remove());
+    document.querySelectorAll(".svc-gov [aria-invalid]").forEach(i => { i.removeAttribute("aria-invalid"); i.removeAttribute("aria-describedby"); });
+    const box = $("#err-sum"); if (!box) return;
+    if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
+    for (const [id, msg] of list) {
+      const input = $("#" + id), field = input.closest(".field");
+      field.classList.add("svc-field-error");
+      const p = document.createElement("p");
+      p.className = "svc-error-msg"; p.id = id + "-error";
+      p.innerHTML = `<span class="sr">Error:</span> ${esc(msg)}`;
+      // message goes just above the box (or above the row holding it)
+      field.insertBefore(p, input.parentElement === field ? input : input.parentElement);
+      input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", p.id);
+    }
+    box.innerHTML = `<h2 class="svc-error-title" id="err-title">There is a problem</h2><ul class="svc-error-list">${list.map(([id, msg]) => `<li><a href="#${id}" data-field="${id}">${esc(msg)}</a></li>`).join("")}</ul>`;
+    box.hidden = false; box.focus();
+  }
+  site.addEventListener("click", e => {
+    const back = e.target.closest(".svc-back");
+    if (back) {
+      const to = back.dataset.back;
+      // going back to the scam check: let the learner do it again from the start
+      if (to === "gp_scam") { S.scamAnswered = false; S.clues = new Set(); }
+      go(to); return;
+    }
+    const link = e.target.closest("[data-field]");
+    if (link) { e.preventDefault(); $("#" + link.dataset.field)?.focus(); }
+  });
+
   const screens = {
     hub() {
       setUrl("practice-street.test"); hintSel = !S.mailDone ? "#shop-mail" : !S.gpDone ? "#shop-gp" : "#shop-bank";
@@ -556,10 +707,10 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 
     gp_home() {
       setUrl("riverside-gp.test"); hintSel = "#book";
-      site.innerHTML = `<div class="gp">${gpHead}
+      site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("hub")}
         <h3>Welcome to Riverside GP</h3>
         <p class="lead">You can book, check or cancel an appointment online, any time of day.</p>
-        <div class="mb-3 row"><button class="btn brand" id="book" type="button">Book an appointment</button><button class="btn ghost" id="rx" type="button">Order a repeat prescription</button></div>
+        <div class="mb-3 row"><button class="btn brand svc-start" id="book" type="button">Book an appointment</button><button class="btn ghost" id="rx" type="button">Order a repeat prescription</button></div>
         <div class="panel"><b>Opening hours</b><br>Monday to Friday, 8am to 6:30pm.<br>If it's an emergency, call 999.</div></div>`;
       $("#book").onclick = () => go("gp_signin");
       $("#rx").onclick = () => toast("Not part of this practice. Try Book an appointment.");
@@ -568,7 +719,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 
     gp_signin() {
       setUrl("riverside-gp.test", "/sign-in"); hintSel = "#create";
-      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(0)}
+      site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("gp_home")}${gpProgress(0)}
         <h3>Sign in to book</h3>
         <div class="top real">
           <div class="panel stack"><b>I already have an account</b>
@@ -585,13 +736,13 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
     gp_form() {
       setUrl("riverside-gp.test", "/create-account"); hintSel = "#fill";
       const u = S.user;
-      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(0)}
+      site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("gp_signin")}${errBox}${gpProgress(0)}
         <h3>Create your account</h3>
         <form id="f" class="stack" novalidate>
           <div><button class="btn helper" id="fill" type="button">Fill in practice details for me</button></div>
           <div class="field"><label for="f-name">Full name</label><span class="help">For example: Pat Taylor</span><input id="f-name" autocomplete="off" value="${esc(u.name || "")}"></div>
-          <div class="field"><label for="f-email">Email address</label><span class="help">For example: pat.taylor@example.test</span><input id="f-email" type="email" autocomplete="off" value="${esc(u.email || "")}"><span class="err" id="e-email" hidden>An email address needs an @ sign, like name@example.test</span></div>
-          <div class="field"><label for="f-phone">Mobile phone number</label><span class="help">We'll text you a code. Use the pretend phone.</span><input id="f-phone" type="tel" inputmode="tel" autocomplete="off" value="${esc(u.phone || "")}"><span class="err" id="e-phone" hidden>A UK mobile number starts with 07 and has 11 numbers.</span></div>
+          <div class="field"><label for="f-email">Email address</label><span class="help">For example: pat.taylor@example.test</span><input id="f-email" type="email" autocomplete="off" value="${esc(u.email || "")}"></div>
+          <div class="field"><label for="f-phone">Mobile phone number</label><span class="help">We'll text you a code. Use the pretend phone.</span><input id="f-phone" type="tel" inputmode="tel" autocomplete="off" value="${esc(u.phone || "")}"></div>
           <div class="field"><label for="f-pass">Make a password</label><span class="help">Tip: three random words, like TeapotBicycleCloud</span>
             <div class="row"><input class="grow" id="f-pass" type="password" autocomplete="new-password" value="${esc(u.password || "")}"><button class="btn ghost" id="peek" type="button">Show</button></div>
             <ul class="checks" id="pw-checks"><li data-k="len">At least 10 letters or numbers</li><li data-k="mix">Has a capital letter</li><li data-k="name">Doesn't contain your name</li></ul></div>
@@ -620,11 +771,12 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
       };
       f.onsubmit = (ev) => {
         ev.preventDefault(); const v = valid();
-        $("#e-email").hidden = v.e; $("#e-phone").hidden = v.p;
-        if (!v.name) { toast("Please type your name."); $("#f-name").focus(); return; }
-        if (!v.e) { $("#f-email").focus(); return; }
-        if (!v.p) { $("#f-phone").focus(); return; }
-        if (!v.pw) { toast("Your password needs all three green ticks."); $("#f-pass").focus(); return; }
+        const errs = [];
+        if (!v.name) errs.push(["f-name", "Enter your full name"]);
+        if (!v.e) errs.push(["f-email", "Enter an email address with an @ sign, like name@example.test"]);
+        if (!v.p) errs.push(["f-phone", "Enter a UK mobile number. It starts with 07 and has 11 numbers"]);
+        if (!v.pw) errs.push(["f-pass", "Make a password that meets all 3 rules under the box"]);
+        if (errs.length) { showErrors(errs); return; }
         S.user = { name: $("#f-name").value.trim(), email: $("#f-email").value.trim(), phone: $("#f-phone").value.trim(), password: "set" };
         S.badges.add("account"); go("gp_code");
       };
@@ -635,11 +787,11 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
       setUrl("riverside-gp.test", "/verify"); hintSel = "#phone";
       S.code = String(Math.floor(100000 + Math.random() * 900000));
       const last = S.user.phone.replace(/\s/g, "").slice(-3);
-      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(1)}
+      site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("gp_form")}${errBox}${gpProgress(1)}
         <h3>Check it's you</h3>
         <p class="lead">We've sent a 6-number code by text to your phone ending <b>${esc(last)}</b>.</p>
         <form id="cf" class="stack" novalidate>
-          <div class="field"><label for="code">Enter the code</label><input id="code" class="code-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><span class="err" id="code-err" hidden>That code doesn't match. Check your phone and try again.</span></div>
+          <div class="field"><label for="code">Enter the code</label><input id="code" class="code-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
           <div class="row"><button class="btn brand" type="submit" id="code-go">Continue</button><button class="btn ghost" type="button" id="resend">Send a new code</button></div>
         </form></div>`;
       const send = () => sms("RiversideGP", `Your Riverside GP code is<br><span class="code">${S.code}</span><br>Never share this code. We will never ask for it.`);
@@ -648,7 +800,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
       $("#code").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); hintSel = e.target.value.length === 6 ? "#code-go" : "#phone"; });
       $("#cf").onsubmit = (ev) => {
         ev.preventDefault();
-        if ($("#code").value !== S.code) { $("#code-err").hidden = false; slip("Typed the GP text code wrongly"); say("code_wrong"); return; }
+        if ($("#code").value !== S.code) { showErrors([["code", $("#code").value ? "That code does not match. Check the text on your phone and try again" : "Enter the 6-number code from the text on your phone"]]); slip("Typed the GP text code wrongly"); say("code_wrong"); return; }
         S.badges.add("code"); go("gp_scam");
       };
       say("code_sent");
@@ -656,7 +808,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 
     gp_scam() {
       setUrl("riverside-gp.test", "/welcome"); hintSel = "#scam-q";
-      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(2)}
+      site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("gp_code")}${gpProgress(2)}
         <div class="result good">✓ You're signed in to Riverside GP</div>
         <p class="mt-1">Wait a moment. Something is about to happen on your phone…</p>
         <div class="scam-card stack" id="scam-q">
@@ -695,7 +847,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
     gp_reason() {
       setUrl("riverside-gp.test", "/book/reason"); hintSel = ".choice";
       const R = [["A new health problem", "Something that started recently"], ["An ongoing condition", "Like diabetes or asthma"], ["A medication review", "Check your repeat medicines"], ["Something else", "Tell the doctor on the day"]];
-      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(3)}
+      site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("gp_scam")}${gpProgress(3)}
         <h3>What is the appointment for?</h3><p>Choose the closest one.</p>
         <div class="choices" role="group" aria-label="Reason">${R.map(([t, s]) => `<button class="choice" type="button" aria-pressed="${S.reason === t}" data-v="${esc(t)}">${t}<small>${s}</small></button>`).join("")}</div>
         <div class="mt-2"><button class="btn brand" id="r-next" type="button" ${S.reason ? "" : "disabled"}>Continue</button></div></div>`;
@@ -709,7 +861,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
       const days = [["Monday 30 November", ["09:10", "11:40", "15:20"]], ["Tuesday 1 December", ["08:30", "10:00", "16:50"]], ["Wednesday 2 December", ["09:50", "14:10"]]];
       const draw = () => {
         const d = days.find(x => x[0] === S.day);
-        site.innerHTML = `<div class="gp">${gpHead}${gpProgress(3)}
+        site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("gp_reason")}${gpProgress(3)}
           <h3>Choose a day and time</h3><p>Dr Okafor · Face to face at Riverside GP</p>
           <div class="days" role="group" aria-label="Day">${days.map(([n]) => `<button class="choice" type="button" aria-pressed="${S.day === n}" data-d="${n}">${n}</button>`).join("")}</div>
           ${d ? `<p class="mt-2 m-0b"><b>Times on ${d[0]}</b></p><div class="times" role="group" aria-label="Time">${d[1].map(t => `<button class="time" type="button" aria-pressed="${S.time === t}" data-t="${t}">${t}</button>`).join("")}</div>` : ""}
@@ -723,7 +875,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 
     gp_confirm() {
       setUrl("riverside-gp.test", "/book/check"); hintSel = "#confirm";
-      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(3)}
+      site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("gp_slot")}${gpProgress(3)}
         <h3>Check your booking</h3>
         <div class="panel"><dl class="summary"><dt>Name</dt><dd>${esc(S.user.name)}</dd><dt>Reason</dt><dd>${esc(S.reason)}</dd><dt>When</dt><dd>${esc(S.day)} at ${esc(S.time)}</dd><dt>Who</dt><dd>Dr Okafor</dd><dt>Where</dt><dd>Riverside GP, 4 Mill Lane</dd></dl></div>
         <div class="mt-2 row"><button class="btn brand" id="confirm" type="button">Confirm booking</button><button class="btn ghost" id="change" type="button">Change time</button></div></div>`;
@@ -734,7 +886,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 
     gp_done() {
       setUrl("riverside-gp.test", "/book/confirmed"); hintSel = "#to-badges";
-      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(4)}
+      site.innerHTML = `<div class="gp svc-gov">${gpHead}${gpProgress(4)}
         <div class="big result good">✓ Appointment booked</div>
         <div class="mt-1 panel"><dl class="summary"><dt>Reference</dt><dd>${S.ref}</dd><dt>When</dt><dd>${esc(S.day)} at ${esc(S.time)}</dd><dt>Who</dt><dd>Dr Okafor</dd></dl></div>
         <p class="mt-1">We've sent a text to confirm. To cancel, sign in and choose "My appointments".</p>
@@ -966,9 +1118,9 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 
     council_home() {
       setUrl("northbridge-council.test"); hintSel = "#pay-ct";
-      site.innerHTML = `<div class="council">${coHead}
+      site.innerHTML = `<div class="council svc-gov">${coHead}${backLink("hub")}
         <h3>Council tax</h3><p class="lead">Pay your bill, set up a Direct Debit, or tell us you've moved home.</p>
-        <div class="mb-3 row"><button class="btn brand" id="pay-ct" type="button">Pay council tax</button><button class="btn ghost" id="moved" type="button">Tell us you've moved</button></div>
+        <div class="mb-3 row"><button class="btn brand svc-start" id="pay-ct" type="button">Pay council tax</button><button class="btn ghost" id="moved" type="button">Tell us you've moved</button></div>
         <div class="panel"><b>Bin collections</b><br>Green bins this week: Thursday.</div></div>`;
       $("#pay-ct").onclick = () => go("council_ref");
       $("#moved").onclick = () => toast("Not part of this practice. Try Pay council tax.");
@@ -977,7 +1129,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 
     council_ref() {
       setUrl("northbridge-council.test", "/pay/account"); hintSel = "#bill-ref";
-      site.innerHTML = `<div class="council">${coHead}${coProgress(0)}
+      site.innerHTML = `<div class="council svc-gov">${coHead}${backLink("council_home")}${errBox}${coProgress(0)}
         <h3>Find your account number</h3>
         <div class="top real">
           <div class="bill" aria-label="Pretend council tax bill">
@@ -987,14 +1139,15 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
             <small class="pretend">PRETEND BILL · FOR PRACTICE ONLY</small>
           </div>
           <form id="rf" class="stack" novalidate>
-            <div class="field"><label for="acc">Account number</label><span class="help">8 numbers, at the top right of your bill</span><input id="acc" inputmode="numeric" autocomplete="off"><span class="err" id="acc-err" hidden>That doesn't match. Check the top right of the bill.</span></div>
+            <div class="field"><label for="acc">Account number</label><span class="help">8 numbers, at the top right of your bill</span><input id="acc" inputmode="numeric" autocomplete="off"></div>
             <button class="btn brand" id="acc-go" type="submit">Find my account</button>
           </form>
         </div></div>`;
       $("#acc").addEventListener("input", e => { if (e.target.value.replace(/\D/g, "").length === 8) hintSel = "#acc-go"; });
       $("#rf").onsubmit = ev => {
         ev.preventDefault();
-        if ($("#acc").value.replace(/\D/g, "") !== "90041172") { $("#acc-err").hidden = false; say("council_ref_wrong"); return; }
+        const acc = $("#acc").value.replace(/\D/g, "");
+        if (acc !== "90041172") { showErrors([["acc", acc ? "That number does not match your bill. Look at the top right of the letter" : "Enter your account number. It's at the top right of your bill"]]); say("council_ref_wrong"); return; }
         go("council_amount");
       };
       say("council_ref");
@@ -1003,7 +1156,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
     council_amount() {
       setUrl("northbridge-council.test", "/pay/amount"); hintSel = ".choice";
       const A = [["142.00", "This month's payment", "Due 1 December"], ["284.00", "Two months", "December and January"], ["1278.00", "Everything left this year", "Nine payments"]];
-      site.innerHTML = `<div class="council">${coHead}${coProgress(1)}
+      site.innerHTML = `<div class="council svc-gov">${coHead}${backLink("council_ref")}${coProgress(1)}
         <h3>How much do you want to pay?</h3>
         <div class="mb-1 panel"><dl class="summary"><dt>Account</dt><dd>9004 1172</dd><dt>Address</dt><dd>12 Practice Street</dd><dt>Left to pay</dt><dd>£1,278.00</dd></dl></div>
         <div class="choices" role="group" aria-label="Amount">${A.map(([v, t, s]) => `<button class="choice" type="button" aria-pressed="${S.pay.amount === v}" data-v="${v}">£${Number(v).toLocaleString("en-GB", { minimumFractionDigits: 2 })} · ${t}<small>${s}</small></button>`).join("")}</div>
@@ -1016,7 +1169,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
     council_card() {
       setUrl("pay.northbridge-council.test", "/card"); hintSel = "#url";
       const amt = "£" + Number(S.pay.amount).toLocaleString("en-GB", { minimumFractionDigits: 2 });
-      site.innerHTML = `<div class="council">${coHead}${coProgress(2)}
+      site.innerHTML = `<div class="council svc-gov">${coHead}${backLink("council_amount")}${errBox}${coProgress(2)}
         <h3>Pay ${amt} by card</h3>
         <div class="top real">
           <div class="card-pic" aria-label="Pretend bank card"><div class="card-bank">Penny Bank <small>PRETEND CARD</small></div><div class="card-chip"></div><div class="card-num">4000 0012 3456 7899</div><div class="card-row"><span>P TAYLOR</span><span>Expires 08/29</span></div><div class="card-back">Security code on back: <b>314</b></div></div>
@@ -1025,7 +1178,6 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
             <div class="field"><label for="c-num">Card number</label><input id="c-num" inputmode="numeric" autocomplete="off"></div>
             <div class="field"><label for="c-exp">Expiry date</label><span class="help">Month / Year, like 08/29</span><input class="w-short" id="c-exp" autocomplete="off"></div>
             <div class="field"><label for="c-cvv">Security code</label><span class="help">3 numbers on the back of the card</span><input class="w-tiny" id="c-cvv" inputmode="numeric" maxlength="3" autocomplete="off"></div>
-            <span class="err" id="c-err" hidden>Some details don't match the card. Check each box against the pretend card.</span>
             <button class="btn brand" id="c-go" type="submit">Pay ${amt}</button>
           </form>
         </div></div>`;
@@ -1037,8 +1189,11 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
       };
       $("#pf").onsubmit = ev => {
         ev.preventDefault();
-        const ok = $("#c-num").value.replace(/\s/g, "") === "4000001234567899" && $("#c-exp").value.replace(/\s/g, "") === "08/29" && $("#c-cvv").value === "314";
-        $("#c-err").hidden = ok; if (!ok) return;
+        const errs = [];
+        if ($("#c-num").value.replace(/\s/g, "") !== "4000001234567899") errs.push(["c-num", "Enter the card number exactly as it is on the pretend card"]);
+        if ($("#c-exp").value.replace(/\s/g, "") !== "08/29") errs.push(["c-exp", "Enter the expiry date as it is on the card, like 08/29"]);
+        if ($("#c-cvv").value !== "314") errs.push(["c-cvv", "Enter the 3-number security code from the back of the card"]);
+        if (errs.length) { showErrors(errs); return; }
         go("council_approve");
       };
       say("council_card");
@@ -1047,7 +1202,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
     council_approve() {
       setUrl("pay.northbridge-council.test", "/check"); hintSel = "#approve";
       const amt = "£" + Number(S.pay.amount).toLocaleString("en-GB", { minimumFractionDigits: 2 });
-      site.innerHTML = `<div class="council">${coHead}${coProgress(3)}
+      site.innerHTML = `<div class="council svc-gov">${coHead}${backLink("council_card")}${coProgress(3)}
         <h3>Waiting for your bank</h3><p class="lead">Penny Bank is checking it's really you. Look at your phone.</p>
         <div class="panel"><span class="spinner" aria-hidden="true"></span> Please don't close this page.</div></div>`;
       const box = sms("Penny Bank app", `<b>Is this you?</b><br>Pay <b>${amt}</b> to <b>Northbridge Council</b><div class="phone-btns row"><button class="btn" id="approve" type="button">Approve</button><button class="btn ghost" id="decline" type="button">Decline</button></div>`);
@@ -1059,7 +1214,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
     council_done() {
       setUrl("pay.northbridge-council.test", "/receipt"); hintSel = "#co-badges";
       const amt = "£" + Number(S.pay.amount).toLocaleString("en-GB", { minimumFractionDigits: 2 });
-      site.innerHTML = `<div class="council">${coHead}${coProgress(4)}
+      site.innerHTML = `<div class="council svc-gov">${coHead}${coProgress(4)}
         <div class="big result good">✓ Payment received</div>
         <div class="mt-1 panel"><dl class="summary"><dt>Amount</dt><dd>${amt}</dd><dt>Account</dt><dd>9004 1172</dd><dt>Reference</dt><dd>${S.pay.ref}</dd></dl></div>
         <p class="mt-1">Write down the reference or take a photo of this page.</p>
