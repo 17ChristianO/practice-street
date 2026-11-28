@@ -52,17 +52,18 @@
         <button class="btn-small" id="c-show" type="button">Show me where</button>
       </div>
     </div>
-    <div id="phone-wrap" hidden>
-      <div class="phone" id="phone" aria-label="Pretend mobile phone">
+    <div id="phone-wrap" hidden role="dialog" aria-label="Your pretend phone">
+      <div class="phone" id="phone">
         <div class="phone-top"><span id="clock">10:30</span><span>Practice phone</span><span>▮▮▮ 80%</span></div>
         <div class="phone-screen" id="phone-screen" aria-live="polite">
           <div class="phone-empty" id="phone-empty">Your pretend phone.<br>Text messages will appear here.</div>
         </div>
       </div>
-      <p class="phone-label">Your pretend phone</p>
+      <button class="btn ghost phone-close" id="phone-close" type="button">Put phone down</button>
     </div>
   </aside>
 </main>
+<button id="phone-dock" class="phone-dock" type="button" hidden aria-expanded="false" aria-controls="phone-wrap"><span class="dock-label">Your phone</span><span class="dock-new" id="phone-new" aria-live="polite"></span></button>
 <div id="toast" class="toast" hidden role="status"></div>
 
 <button id="a11y-toggle" aria-expanded="false" aria-controls="a11y-panel">
@@ -158,6 +159,7 @@
   "council_card": "This is the payment page. Before typing card details, always check the web address at the top, and look for the padlock. Then copy the numbers from the pretend card into the boxes. The yellow button can do it for you.",
   "council_cvv": "The security code is the three numbers on the back of your card. It's fine to type it here, but never give your PIN. No website ever needs your PIN.",
   "council_approve": "Look at your phone. Your bank wants to check it's really you paying. If the amount and the name are right, press Approve.",
+  "phone_new": "Your phone has a new message. Press Your phone, at the bottom of the screen, to pick it up and look. When you've finished, press Put phone down.",
   "council_declined": "You pressed Decline, so the payment stopped. That's exactly right if you didn't recognise it. This time it's you paying, so let's try again.",
   "council_done": "Payment done! You've paid your council tax online. Keep the reference number in case you need it.",
   "help_intro": "This is the Help Point. Here we practise what to do if a scam does catch you out. It happens to clever, careful people every day, and acting quickly makes a big difference. Read Pat's story, then choose what Pat should do.",
@@ -315,7 +317,8 @@
   let hintSel = null;
   $("#c-show").onclick = () => {
     audioUnlocked = true;
-    const el = hintSel && $(hintSel);
+    let el = hintSel && $(hintSel);
+    if (el && !phoneOpen() && $("#phone-wrap").contains(el)) el = $("#phone-dock");
     const task = taskOf(S.screen); if (task) S.stats.hints[task] = (S.stats.hints[task] || 0) + 1;
     if (!el) { toast("Read what Sam says above, then follow along."); return; }
     el.classList.remove("hint-target"); void el.offsetWidth; el.classList.add("hint-target");
@@ -324,18 +327,47 @@
   };
 
   // ---------- Phone ----------
-  let clockMin = 30;
+  // The phone sits docked at the side. A new text shows a quiet "1 new message" note,
+  // and the learner picks the phone up to read it, like a real one.
+  let clockMin = 30, unread = 0, resumeLine = null;
+  const phoneOpen = () => !$("#phone-wrap").hidden;
+  function syncDock() {
+    const d = $("#phone-dock"), n = $("#phone-new");
+    d.classList.toggle("has-new", unread > 0);
+    d.setAttribute("aria-expanded", phoneOpen());
+    n.textContent = unread ? `${unread} new message${unread > 1 ? "s" : ""}` : "";
+  }
+  function openPhone() {
+    audioUnlocked = true;
+    $("#phone-wrap").hidden = false; unread = 0; syncDock();
+    $("#phone-screen").scrollTop = 99999;
+    const last = [...document.querySelectorAll("#phone-screen .sms")].pop();
+    (last?.querySelector("button") || $("#phone-close")).focus();
+    if (resumeLine) { const l = resumeLine; resumeLine = null; say(l); }
+  }
+  function closePhone(focusDock = true) { $("#phone-wrap").hidden = true; syncDock(); if (focusDock) $("#phone-dock").focus(); }
+  $("#phone-dock").onclick = () => phoneOpen() ? closePhone() : openPhone();
+  $("#phone-close").onclick = () => closePhone();
+  $("#phone-wrap").addEventListener("keydown", e => { if (e.key === "Escape") closePhone(); });
+  // After pressing Approve or the fingerprint, the phone goes back down by itself.
+  $("#phone-screen").addEventListener("click", e => { if (e.target.closest(".sms button")) setTimeout(() => phoneOpen() && closePhone(false), 1200); }, true);
   function sms(from, html, opts = {}) {
-    $("#phone-empty")?.remove(); $("#phone-wrap").hidden = false;
+    $("#phone-empty")?.remove(); $("#phone-dock").hidden = false;
     document.querySelectorAll(".sms.new").forEach(n => n.classList.remove("new"));
     const b = document.createElement("div");
     b.className = "sms new"; b.innerHTML = `<span class="from">${from} · 10:${String(++clockMin).padStart(2, "0")}</span>${html}`;
     if (opts.id) b.id = opts.id;
     $("#phone-screen").appendChild(b); $("#phone-screen").scrollTop = 99999;
     $("#clock").textContent = `10:${String(clockMin).padStart(2, "0")}`;
+    if (!phoneOpen()) {
+      unread++;
+      // The first time, Sam explains the phone, then repeats the step once it's picked up.
+      if (!S.phoneTaught && !soloOn()) { S.phoneTaught = true; const v = screenVersion; setTimeout(() => { if (v !== screenVersion || phoneOpen()) return; resumeLine = lastLine; say("phone_new"); }, 0); }
+    }
+    syncDock();
     return b;
   }
-  function clearPhone() { $("#phone-wrap").hidden = true; $("#phone-screen").innerHTML = `<div class="phone-empty" id="phone-empty">Your pretend phone.<br>Text messages will appear here.</div>`; clockMin = 30; $("#clock").textContent = "10:30"; }
+  function clearPhone() { $("#phone-wrap").hidden = true; $("#phone-dock").hidden = true; unread = 0; resumeLine = null; syncDock(); $("#phone-screen").innerHTML = `<div class="phone-empty" id="phone-empty">Your pretend phone.<br>Text messages will appear here.</div>`; clockMin = 30; $("#clock").textContent = "10:30"; }
 
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = later(() => t.hidden = true, 2600); }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1286,7 +1318,8 @@
     const text = special || SHORT[lastLine] || LINES[lastLine] || "Look for the main button on the page.";
     $("#solo-hint-text").textContent = text;
     // point at the next thing to press, like "Show me where"
-    const el = hintSel && $(hintSel);
+    let el = hintSel && $(hintSel);
+    if (el && !phoneOpen() && $("#phone-wrap").contains(el)) el = $("#phone-dock");
     if (el) { el.classList.remove("hint-target"); void el.offsetWidth; el.classList.add("hint-target"); el.scrollIntoView({ behavior: "smooth", block: "center" }); later(() => el.classList.remove("hint-target"), 3200); }
     if (!voiceOn) return;
     if (special || !LINES[lastLine]) { stopVoice(); browserSpeak(text); return; }
@@ -1396,13 +1429,14 @@
     wand: '<path d="M4 20L16 8"/><path d="M15 3v3M19 7h3M18 3.5l-1.5 1.5M20.5 10l-1.5-1.5"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
     person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
     bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z"/>'
   };
   const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name]}</svg>`;
   const ICON_BY_ID = {
-    "t-home": "home", "t-menu": "gear", "t-privacy": "shield", "c-again": "repeat", "c-show": "pointer", "c-more": "info",
+    "t-home": "home", "t-menu": "gear", "t-privacy": "shield", "c-again": "repeat", "c-show": "pointer", "c-more": "info", "phone-dock": "phone", "phone-close": "phone",
     "begin": "play", "sh-close": "x", "sh-wipe": "trash", "wipe": "trash", "decline": "x", "approve": "check",
     "fill": "wand", "pfill": "wand", "m-fill": "wand", "np-fill": "wand", "peek": "eye", "m-peek": "eye",
     "b-home": "home", "md-home": "home", "hp-home": "home", "step-back": "back", "step-retry": "repeat",
