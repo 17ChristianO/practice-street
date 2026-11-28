@@ -566,3 +566,10 @@ body.simple-nav .decorative { display: none; }
   body:has(#phone-dock:not([hidden])) .stage { padding-bottom: 6rem; }
   body:has(#phone-dock:not([hidden])) .toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ---------- 26. Password tips beside "Make one for me" ---------- */
+.pw-tips { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1.1rem; }
+.pw-tips ul { margin: .4rem 0 .5rem; padding-left: 1.2rem; }
+.pw-tips li { margin: .25rem 0; }
+.pw-tips summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.pw-made:empty { display: none; }
