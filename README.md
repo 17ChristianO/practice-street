@@ -16,7 +16,8 @@ Any static server also works: `npx serve .` or `python3 -m http.server`.
 Opening the file directly (file://) works too, but the ElevenLabs clips won't load that way.
 
 ## What's in it
-- `index.html`: the whole app (HTML, CSS and JS in one file). Each screen is a function in the `screens` object.
+- `index.html`: the app's markup and JavaScript. Each screen is a function in the `screens` object.
+- `css/styles.css`: all styling, in numbered sections (tokens, layout, coach, phone, forms, each task, menu). Design rule: one accent colour, one filled button per screen, no flashing.
 - Coach lines: the `<script id="coach-lines">` JSON block near the bottom of `index.html`.
 - `audio/`: ElevenLabs clips + `manifest.json`. Lines without a clip use the browser's built-in voice.
 - `tools/generate-voice.mjs`: records the coach lines with ElevenLabs.
@@ -33,4 +34,5 @@ Optional: `VOICE_ID=...` to change the voice. Commit the `audio/` folder afterwa
 3. Add a shop card in `screens.hub` and any badge in `screens.badges`.
 
 ## Team workflow
-Pull before you start (`git pull`), commit small, push often. Keep `index.html` as one file so the live demo stays simple.
+Pull before you start (`git pull`), commit small, push often. Don't add inline `style=""` attributes; add a class in `css/styles.css` instead.
+After changing anything, run `node tools/build-artifact.mjs` so the live demo copy matches.
