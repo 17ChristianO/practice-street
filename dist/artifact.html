@@ -1,0 +1,1144 @@
+<title>Practice Street</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;700&display=swap">
+<style>
+/* Layout: a red/white L-plate training strip on top, then a two-column stage: the pretend website in a browser frame on the left, the pretend phone + coach on the right. Stacks to one column on phones. */
+:root {
+  --bg: #eef2f1;
+  --surface: #ffffff;
+  --ink: #15211f;
+  --muted: #4a5a57;
+  --line: #c9d4d1;
+  --accent: #0b5ea8;      /* big action buttons */
+  --accent-ink: #ffffff;
+  --coach: #1d6b5a;       /* coach speech */
+  --coach-soft: #dcefe9;
+  --plate: #d4202b;       /* L-plate red */
+  --plate-bg: #ffffff;
+  --helper: #ffd23f;      /* yellow helper buttons */
+  --helper-ink: #1a1a1a;
+  --good: #1f7a3a;
+  --bad: #b3261e;
+  --bad-soft: #fde4e2;
+  --good-soft: #def3e4;
+  --phone: #1b1f24;
+  --phone-screen: #f4f6f8;
+  --bubble: #e3e8ee;
+  --focus: #ffb000;
+  --font-body: "Atkinson Hyperlegible", "Verdana", system-ui, sans-serif;
+  --font-head: "Lexend", "Atkinson Hyperlegible", "Verdana", sans-serif;
+  --scale: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1716; --surface: #172220; --ink: #eef5f3; --muted: #a9bbb7; --line: #2f403d;
+    --accent: #5aa9f0; --accent-ink: #06121f; --coach: #7fd6bd; --coach-soft: #183630;
+    --plate: #ff5a63; --plate-bg: #1a1111; --helper: #ffd23f; --helper-ink: #1a1a1a;
+    --good: #6fd98a; --bad: #ff8a80; --bad-soft: #3a1a18; --good-soft: #15301d;
+    --phone: #000000; --phone-screen: #1d2428; --bubble: #2b343b; --focus: #ffc533;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1716; --surface: #172220; --ink: #eef5f3; --muted: #a9bbb7; --line: #2f403d;
+  --accent: #5aa9f0; --accent-ink: #06121f; --coach: #7fd6bd; --coach-soft: #183630;
+  --plate: #ff5a63; --plate-bg: #1a1111; --helper: #ffd23f; --helper-ink: #1a1a1a;
+  --good: #6fd98a; --bad: #ff8a80; --bad-soft: #3a1a18; --good-soft: #15301d;
+  --phone: #000000; --phone-screen: #1d2428; --bubble: #2b343b; --focus: #ffc533;
+  color-scheme: dark;
+}
+html { font-size: calc(19px * var(--scale)); }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1rem; line-height: 1.5; margin: 0; }
+* { box-sizing: border-box; }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; text-wrap: balance; margin: 0; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Training strip */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--plate); }
+.strip { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--plate); color: #fff;
+  padding-block: .5rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.lplate { flex: none; width: 2.3rem; height: 2.3rem; background: #fff; color: #d4202b; border-radius: .35rem; display: grid; place-items: center;
+  font-family: var(--font-head); font-weight: 700; font-size: 1.6rem; line-height: 1; border: 2px solid #fff; }
+.strip-text { flex: 1 1 14rem; min-width: 0; }
+.strip-text strong { font-family: var(--font-head); letter-spacing: .06em; font-size: 1.05rem; }
+.strip-text span { display: block; font-size: .85rem; opacity: .95; }
+.tools { display: flex; gap: .4rem; flex-wrap: wrap; }
+.tool { background: rgba(255,255,255,.16); color: #fff; border: 2px solid rgba(255,255,255,.55); border-radius: .5rem; padding: .3rem .7rem; cursor: pointer; font-weight: 700; font-size: .85rem; min-height: 2.6rem; }
+.tool[aria-pressed="true"] { background: #fff; color: #b0141e; }
+
+/* Stage */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1.25rem; align-items: start;
+  padding-block: 1.25rem 3rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 82rem; margin: 0 auto; }
+@media (max-width: 900px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+.side { display: flex; flex-direction: column; gap: 1rem; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 4.5rem); }
+@media (max-width: 900px) { .side { position: static; order: -1; } .strip { position: static; } .phone-screen { min-height: 6rem; max-height: 13rem; } .phone-empty { font-size: .8rem; } }
+
+/* Coach */
+.coach { background: var(--coach-soft); border: 2px solid var(--coach); border-radius: 1rem; padding: 1rem; display: grid; grid-template-columns: auto minmax(0,1fr); gap: .8rem; }
+.coach-face { width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--coach); color: var(--surface); display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; font-size: 1.3rem; position: relative; }
+.coach.talking .coach-face::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--coach); animation: ring 1.2s ease-out infinite; }
+@keyframes ring { from { opacity: .9; transform: scale(.9); } to { opacity: 0; transform: scale(1.25); } }
+.coach-name { font-weight: 700; color: var(--coach); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
+.coach-text { font-size: 1.05rem; margin: .2rem 0 .6rem; }
+.coach-actions { grid-column: 1 / -1; display: flex; gap: .5rem; flex-wrap: wrap; }
+.btn-small { background: var(--surface); color: var(--ink); border: 2px solid var(--coach); border-radius: .6rem; padding: .45rem .8rem; font-weight: 700; cursor: pointer; min-height: 2.75rem; }
+
+/* Phone */
+.phone { background: var(--phone); border-radius: 2rem; padding: .7rem; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: 21rem; width: 100%; margin: 0 auto; }
+.phone-top { display: flex; justify-content: space-between; color: #e6e6e6; font-size: .75rem; padding: .1rem .9rem .4rem; font-variant-numeric: tabular-nums; }
+.phone-screen { background: var(--phone-screen); border-radius: 1.4rem; min-height: 15rem; max-height: 26rem; overflow-y: auto; padding: .8rem; display: flex; flex-direction: column; gap: .6rem; }
+.phone-label { text-align: center; color: var(--muted); font-size: .8rem; }
+.phone-empty { margin: auto; text-align: center; color: var(--muted); font-size: .9rem; }
+.sms { background: var(--bubble); color: var(--ink); border-radius: 1rem 1rem 1rem .3rem; padding: .6rem .8rem; font-size: .95rem; animation: pop .35s ease-out; }
+.sms .from { font-weight: 700; font-size: .8rem; color: var(--muted); display: block; }
+.sms .code { font-family: var(--font-head); font-size: 1.4rem; letter-spacing: .25em; font-weight: 700; }
+.sms.new { outline: 3px solid var(--focus); }
+@keyframes pop { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.phone.buzz { animation: buzz .5s linear 2; }
+@keyframes buzz { 0%,100% { transform: none; } 25% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(4px) rotate(1deg); } }
+
+/* Browser frame */
+.browser { background: var(--surface); border: 2px solid var(--line); border-radius: 1rem; overflow: hidden; min-width: 0; }
+.bar { display: flex; align-items: center; gap: .6rem; padding: .55rem .8rem; background: var(--bg); border-bottom: 2px solid var(--line); }
+.dots { display: flex; gap: .3rem; flex: none; } .dots i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--line); display: block; }
+.url { flex: 1; min-width: 0; background: var(--surface); border: 2px solid var(--line); border-radius: 2rem; padding: .25rem .8rem; font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.url b { color: var(--ink); font-weight: 400; }
+.lock { color: var(--good); font-weight: 700; }
+.site { padding: 1.5rem; min-height: 32rem; }
+@media (max-width: 500px) { .site { padding: 1rem; } }
+
+/* Fake sites */
+.site-head { display: flex; align-items: center; gap: .8rem; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 3px solid var(--brand, var(--accent)); flex-wrap: wrap; }
+.logo { width: 2.6rem; height: 2.6rem; border-radius: .5rem; background: var(--brand, var(--accent)); color: #fff; display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; }
+.site-head h2 { font-size: 1.35rem; }
+.site-head small { display: block; color: var(--muted); font-size: .85rem; font-family: var(--font-body); font-weight: 400; }
+.gp { --brand: #1f6f8b; } .bank { --brand: #6b3fa0; } .council { --brand: #2e6b30; }
+h3 { font-size: 1.4rem; margin-bottom: .6rem; }
+p { margin: 0 0 1rem; max-width: 62ch; }
+.lead { font-size: 1.1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: .7rem; padding: .85rem 1.4rem; font-weight: 700; font-size: 1.1rem; cursor: pointer; min-height: 3.3rem; text-decoration: none; }
+.btn.brand { background: var(--brand); color: #fff; }
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+.btn.helper { background: var(--helper); color: var(--helper-ink); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.row { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; }
+.panel { border: 2px solid var(--line); border-radius: .9rem; padding: 1.1rem; }
+.stack { display: flex; flex-direction: column; gap: 1.1rem; }
+
+/* Hub */
+.hub-hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: .5rem; }
+.street { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.shop { text-align: left; background: var(--surface); color: var(--ink); border: 3px solid var(--line); border-radius: 1rem; padding: 0; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; }
+.shop:hover:not(:disabled) { border-color: var(--brand); }
+.shop:disabled { cursor: default; opacity: .75; }
+.awning { height: 2.4rem; background: repeating-linear-gradient(90deg, var(--brand) 0 1.6rem, #ffffff 1.6rem 3.2rem); border-bottom: 3px solid var(--brand); }
+.shop-body { padding: 1rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.shop-body h3 { font-size: 1.2rem; margin: 0; }
+.shop-task { color: var(--muted); font-size: .95rem; }
+.chip { align-self: flex-start; font-size: .8rem; font-weight: 700; padding: .15rem .6rem; border-radius: 1rem; background: var(--bg); border: 2px solid var(--line); }
+.chip.go { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.chip.done { background: var(--good); border-color: var(--good); color: var(--surface); }
+
+/* Forms */
+.field { display: flex; flex-direction: column; gap: .35rem; }
+.field label { font-weight: 700; font-size: 1.05rem; }
+.field .help { color: var(--muted); font-size: .9rem; }
+.field input, .field select { border: 3px solid var(--line); border-radius: .6rem; padding: .75rem .9rem; font-size: 1.15rem; background: var(--surface); color: var(--ink); width: 100%; max-width: 28rem; min-height: 3.3rem; }
+.field input:focus { border-color: var(--accent); }
+.field.ok input { border-color: var(--good); }
+.err { color: var(--bad); font-weight: 700; font-size: .95rem; }
+.checks { list-style: none; padding: 0; margin: .3rem 0 0; display: flex; flex-direction: column; gap: .2rem; font-size: .95rem; }
+.checks li::before { content: "○ "; color: var(--muted); }
+.checks li.met { color: var(--good); } .checks li.met::before { content: "✓ "; color: var(--good); }
+.code-input { letter-spacing: .5em; font-family: var(--font-head); font-size: 1.6rem !important; max-width: 14rem !important; text-align: center; }
+
+/* Hint highlight */
+.hint-target { outline: 5px solid var(--focus) !important; outline-offset: 4px; animation: glow 1s ease-in-out 3; border-radius: .7rem; }
+@keyframes glow { 50% { outline-offset: 10px; } }
+
+/* Scam lesson */
+.scam-card { border: 3px solid var(--bad); background: var(--bad-soft); border-radius: 1rem; padding: 1.1rem; }
+.scam-sms { background: var(--surface); border-radius: .8rem; padding: 1rem; font-size: 1.15rem; line-height: 1.7; border: 2px solid var(--line); }
+.clue { background: none; border: 0; padding: 0 .1rem; font: inherit; color: inherit; cursor: pointer; border-bottom: 3px dotted var(--muted); text-align: left; }
+.clue.found { background: var(--bad); color: #fff; border-radius: .3rem; border-bottom-color: transparent; }
+.clue-list { list-style: none; padding: 0; margin: .8rem 0 0; display: flex; flex-direction: column; gap: .4rem; }
+.clue-list li { padding: .5rem .8rem; border-radius: .6rem; background: var(--surface); border: 2px solid var(--line); }
+.clue-list li.found { border-color: var(--bad); }
+
+/* Slots */
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .7rem; }
+.choice { text-align: left; background: var(--surface); color: var(--ink); border: 3px solid var(--line); border-radius: .8rem; padding: .9rem 1rem; cursor: pointer; font-size: 1.05rem; min-height: 3.3rem; }
+.choice[aria-pressed="true"] { border-color: var(--brand, var(--accent)); background: var(--bg); font-weight: 700; }
+.choice small { display: block; color: var(--muted); font-weight: 400; font-size: .85rem; }
+.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .7rem; }
+.times { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .6rem; }
+.time { background: var(--surface); color: var(--ink); border: 3px solid var(--line); border-radius: .6rem; padding: .6rem 1rem; cursor: pointer; font-size: 1.05rem; font-variant-numeric: tabular-nums; min-height: 3rem; }
+.time[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+dl.summary { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: .5rem 1.2rem; margin: 0; }
+dl.summary dt { color: var(--muted); } dl.summary dd { margin: 0; font-weight: 700; }
+
+/* Badges */
+.badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem; margin: 1rem 0 1.5rem; }
+.badge { border: 3px solid var(--line); border-radius: 1rem; padding: 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.badge .medal { width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-family: var(--font-head); font-weight: 700; font-size: 1.3rem; border: 3px dashed var(--line); }
+.badge.earned { border-color: var(--good); background: var(--good-soft); }
+.badge.earned .medal { background: var(--good); color: var(--surface); border: 3px solid var(--good); animation: pop .5s ease-out; }
+.real { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.real .panel h4 { margin: 0 0 .4rem; font-family: var(--font-head); }
+.real ul { margin: 0; padding-left: 1.2rem; }
+.real a { color: var(--accent); font-weight: 700; }
+.toast { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .8rem 1.2rem; border-radius: .8rem; font-weight: 700; z-index: 30; max-width: calc(100% - 32px); }
+.progress { display: flex; gap: .3rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.progress span { font-size: .8rem; padding: .15rem .6rem; border-radius: 1rem; background: var(--bg); color: var(--muted); border: 2px solid var(--line); }
+.progress span.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.progress span.past { color: var(--good); border-color: var(--good); }
+.result { padding: .8rem 1rem; border-radius: .7rem; font-weight: 700; }
+.result.good { background: var(--good-soft); color: var(--good); }
+.result.bad { background: var(--bad-soft); color: var(--bad); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Penny Mail */
+.mail { --brand: #b5432a; }
+.shop.feature { grid-column: 1 / -1; border-color: var(--brand); }
+.chip.start { background: var(--brand); border-color: var(--brand); color: #fff; }
+.meter { height: .7rem; background: var(--bg); border: 2px solid var(--line); border-radius: 1rem; overflow: hidden; max-width: 28rem; margin-top: .4rem; }
+.meter i { display: block; height: 100%; width: 0; background: var(--bad); transition: width .2s; }
+.meter i[data-s="2"] { background: var(--helper); } .meter i[data-s="3"] { background: var(--good); }
+.warnbar { background: var(--bad-soft); border: 2px solid var(--bad); border-radius: .8rem; padding: .9rem 1rem; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.inbox { list-style: none; padding: 0; margin: 1rem 0; border: 2px solid var(--line); border-radius: .8rem; overflow: hidden; }
+.inbox li + li { border-top: 2px solid var(--line); }
+.mailrow { width: 100%; background: var(--surface); color: var(--ink); border: 0; padding: .8rem 1rem; display: grid; grid-template-columns: 11rem minmax(0,1fr) auto; gap: .8rem; text-align: left; cursor: pointer; font-size: 1rem; }
+.mailrow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mailrow time { color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .mailrow { grid-template-columns: minmax(0,1fr); gap: .1rem; } }
+.mailrow:hover { background: var(--bg); }
+.paper { background: #fffdf5; color: #222; border: 1px solid #d8d2bf; border-radius: .3rem; padding: 1rem 1.2rem; max-width: 22rem; box-shadow: 0 4px 12px rgba(0,0,0,.12); transform: rotate(.5deg); font-family: "Comic Sans MS", "Segoe Print", var(--font-body); }
+.paper ol { margin: .5rem 0 0; font-variant-numeric: tabular-nums; letter-spacing: .06em; font-size: 1.1rem; }
+.tick { display: flex; gap: .7rem; align-items: center; margin-top: 1rem; font-weight: 700; cursor: pointer; } .tick input { width: 1.6rem; height: 1.6rem; flex: none; }
+.linkbtn { background: none; border: 0; color: var(--accent); text-decoration: underline; font-weight: 700; padding: .3rem 0; cursor: pointer; align-self: flex-start; font-size: 1.05rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: var(--brand); margin: 0 0 .4rem; font-size: .85rem; }
+.finger { width: 4.2rem; height: 4.2rem; border-radius: 50%; border: 3px solid var(--good); background: var(--good-soft); font-size: 2rem; cursor: pointer; }
+.browser { position: relative; }
+.vault { position: absolute; top: 3.4rem; right: 1rem; left: auto; width: min(22rem, calc(100% - 2rem)); background: var(--surface); border: 3px solid var(--accent); border-radius: .9rem; padding: 1rem; box-shadow: 0 12px 30px rgba(0,0,0,.25); z-index: 5; animation: pop .3s ease-out; }
+.vault-head { font-family: var(--font-head); font-weight: 700; } .vault-head small { font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: .8rem; display: block; }
+.sheet-wrap { position: fixed; inset: 0; background: rgba(10,20,18,.55); z-index: 40; display: grid; place-items: center; padding: 16px; }
+.sheet { background: var(--surface); color: var(--ink); border-radius: 1rem; padding: 1.4rem; width: min(40rem, 100%); max-height: calc(100% - 32px); overflow-y: auto; }
+.sheet h2 { font-size: 1.5rem; }
+.shield-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .7rem; margin-top: 1rem; }
+.shield { border: 2px solid var(--line); border-radius: .8rem; padding: .7rem .9rem; display: flex; flex-direction: column; } .shield b { font-size: .85rem; color: var(--muted); } .shield span { font-family: var(--font-head); font-size: 1.4rem; font-weight: 700; }
+.shield.good { border-color: var(--good); background: var(--good-soft); } .shield.good span { color: var(--good); }
+.htable { width: 100%; border-collapse: collapse; margin-top: 1rem; } .htable th, .htable td { text-align: left; padding: .5rem .4rem; border-bottom: 2px solid var(--line); } .htable td:last-child, .htable th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Council: pretend bill and card */
+.bill { background: #fffdf5; color: #222; border: 1px solid #d8d2bf; border-radius: .4rem; padding: 1rem; box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: .95rem; transform: rotate(-.6deg); }
+.bill-top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-bottom: 2px solid #2e6b30; padding-bottom: .5rem; }
+.bill-ref { text-align: right; } .bill-ref b { display: block; font-size: 1.2rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.bill-tbl { width: 100%; border-collapse: collapse; margin-top: .4rem; } .bill-tbl td { padding: .25rem 0; border-top: 1px solid #e5e0cf; } .bill-tbl td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pretend { display: block; margin-top: .6rem; color: #b0141e; font-weight: 700; letter-spacing: .08em; }
+.card-pic { background: linear-gradient(135deg, #6b3fa0, #3d1f66); color: #fff; border-radius: 1rem; padding: 1.1rem; aspect-ratio: 1.586; max-width: 22rem; width: 100%; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 8px 20px rgba(0,0,0,.2); position: relative; }
+.card-bank { font-family: var(--font-head); font-weight: 700; display: flex; justify-content: space-between; } .card-bank small { font-size: .65rem; letter-spacing: .1em; opacity: .85; }
+.card-chip { width: 2.6rem; height: 1.9rem; border-radius: .35rem; background: linear-gradient(135deg, #e9d18a, #b89a4a); }
+.card-num { font-size: 1.25rem; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.card-row { display: flex; justify-content: space-between; font-size: .85rem; }
+.card-back { position: absolute; right: .8rem; bottom: -2.3rem; background: var(--surface); color: var(--ink); border: 2px dashed var(--line); border-radius: .5rem; padding: .2rem .6rem; font-size: .8rem; }
+.card-pic + form, .real > form { min-width: 0; }
+.spinner { display: inline-block; width: 1rem; height: 1rem; border: 3px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -2px; margin-right: .4rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.real > .card-pic { margin-bottom: 2.6rem; }
+</style>
+
+<div class="strip" role="banner">
+  <div class="lplate" aria-hidden="true">L</div>
+  <div class="strip-text"><strong>TRAINING AREA</strong><span>Practice Street is pretend. Nothing here is real and nothing is saved.</span></div>
+  <div class="tools">
+    <button class="tool" id="t-voice" aria-pressed="true" type="button">Voice on</button>
+    <button class="tool" id="t-size" type="button" aria-label="Change text size">Text size: A</button>
+    <button class="tool" id="t-privacy" type="button">🛡 Your privacy</button>
+    <button class="tool" id="t-helper" type="button">Helper view</button>
+    <button class="tool" id="t-home" type="button">Back to the street</button>
+  </div>
+</div>
+
+<main class="stage">
+  <section class="browser" aria-label="Pretend website">
+    <div class="bar" aria-hidden="false">
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="url" id="url" title="Web address"><span class="lock" aria-label="Padlock">🔒</span> <span id="url-text"></span></div>
+    </div>
+    <div class="site" id="site" tabindex="-1"></div>
+  </section>
+
+  <aside class="side" aria-label="Your helpers">
+    <div class="coach" id="coach" aria-live="polite">
+      <div class="coach-face" aria-hidden="true">S</div>
+      <div>
+        <div class="coach-name">Sam, your coach</div>
+        <p class="coach-text" id="coach-text"></p>
+      </div>
+      <div class="coach-actions">
+        <button class="btn-small" id="c-again" type="button">Say that again</button>
+        <button class="btn-small" id="c-show" type="button">Show me where</button>
+      </div>
+    </div>
+    <div>
+      <div class="phone" id="phone" aria-label="Pretend mobile phone">
+        <div class="phone-top"><span id="clock">10:30</span><span>Practice phone</span><span>▮▮▮ 80%</span></div>
+        <div class="phone-screen" id="phone-screen" aria-live="polite">
+          <div class="phone-empty" id="phone-empty">Your pretend phone.<br>Text messages will appear here.</div>
+        </div>
+      </div>
+      <p class="phone-label">This phone is pretend too. It's for practising.</p>
+    </div>
+  </aside>
+</main>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<!-- Coach lines. tools/generate-voice.mjs reads this block to make the ElevenLabs audio files. Keep it valid JSON. -->
+<script id="coach-lines" type="application/json">
+{
+  "start": "Hello, I'm Sam, your practice coach. Welcome to Practice Street. This is a pretend town, so nothing here is real. You can't break anything, and you can't lose any money. The most important account you have is your email, so let's start there. Press the box that says Penny Mail.",
+  "mail_home": "This is Penny Mail, a pretend email service. Your email is the key to all your other accounts, because that's where password reset messages go. So it's worth protecting well. Press Create a free email address.",
+  "mail_create": "First, choose your new email address. It's the part before the at sign. You can press one of the suggestions.",
+  "mail_pass": "Now a password. Short words, names and birthdays are easy for criminals to guess. The best trick is three random words joined together, like Puddle Orange Kettle. Watch the meter turn green.",
+  "mail_vault": "See that box that popped up? That's a password manager. It's like a locked notebook that remembers your passwords for you, so you don't have to. Press Save password.",
+  "mail_vault_no": "That's fine. Just remember, a password manager means you only need to remember one password, and it fills in the rest for you.",
+  "mail_inbox": "This is your inbox, where your emails arrive. Penny Mail says your account isn't fully protected yet. Before anything else, press Do my security check.",
+  "mail_phish": "Careful! That email isn't really from Penny Mail. Look at the sender's address. It has the number one instead of the letter L. Never press links in emails like this.",
+  "mail_2sv": "Now we'll add a second lock. Even if someone guesses your password, they still can't get in without your phone. A passkey is the easiest. It uses your phone's fingerprint or screen lock. Press Set up a passkey.",
+  "mail_passkey": "Look at your phone. It's asking if you want to make a passkey. Press the fingerprint to say yes.",
+  "mail_passkey_done": "Done! Now, instead of typing a password, you can just use your fingerprint or face. Nobody can steal a passkey from a scam website.",
+  "mail_sms2sv": "Penny Mail has sent a code to your phone. Type it in to switch on two step verification.",
+  "mail_backup": "Last part. What if you lose your phone? These are backup codes. Each one works once, to get you back in. Write them on paper and keep them somewhere safe, like with your passport. Tick the box when you've done that.",
+  "mail_secure": "Your email is now well protected. You've got a strong password, a second lock, and a way back in. Now let's practise what to do if something goes wrong.",
+  "mail_later": "Let's imagine it's two weeks later. You've forgotten your password. This happens to everyone. Press Try to sign in.",
+  "mail_signin": "Type the password you remember. If it doesn't work, don't panic. Look for the link that says Forgot password.",
+  "mail_wrongpass": "That's not right, and that's okay. Press Forgot password, underneath the box.",
+  "mail_recover": "Penny Mail gives you ways to prove it's you. Choose Send a code to my phone.",
+  "mail_scam": "Wait, another text has arrived, saying it's from Penny Mail support. They want you to send them the code. What should you do?",
+  "mail_scam_right": "Exactly right. Penny Mail will never ask you to send them a code. Only a scammer would. The code is only for you to type in yourself.",
+  "mail_scam_wrong": "Don't worry, this is why we practise. If you send that code to anyone, they can take over your email. Real support will never ask for it. Ignore and delete messages like that.",
+  "mail_code": "Now type the real code from Penny Mail into the box yourself.",
+  "mail_newpass": "You're nearly back in. Make a new password. Use three new random words, and the password manager can save it again.",
+  "mail_done": "You're back in! You got into a locked account all by yourself, and you didn't fall for the fake support message. That's a really important skill.",
+  "privacy": "This shows everything Practice Street is holding right now. It's only in this page's memory. Nothing is saved on the computer or sent anywhere, and it's wiped when you finish.",
+  "helper": "This is the helper view, for a family member, tutor or volunteer. It shows how the practice went, so you can talk about it together.",
+  "gp_home": "This is the website for Riverside GP, a pretend doctor's surgery. Look at the very top, where the web address is. The little padlock means the connection is private. Now press the blue button that says Book an appointment.",
+  "gp_signin": "To book, the surgery needs to know who you are. That's what an account is for. It's a bit like a library card, but for a website. You don't have one yet, so press Create an account.",
+  "form_intro": "Now we'll fill in a short form. You can type pretend details yourself, or press the yellow button and I'll fill them in for you. Nothing you type is kept.",
+  "f_name": "Type your full name here. First name, then surname.",
+  "f_email": "This box wants an email address. It's like your postal address, but for the internet. It always has an at sign in the middle.",
+  "f_phone": "This is your mobile number. The surgery will send a text to it, to check it's really you.",
+  "f_password": "Now make a password. It's like the key to your front door, so make it hard to guess and never tell anyone. A good trick is three random words stuck together.",
+  "form_ready": "That all looks good. Press Create account when you're ready.",
+  "code_sent": "Look at your pretend phone. The surgery has just sent a text with a six number code. Type that code into the box. This is called two step verification. It proves it's really you.",
+  "code_wrong": "That code doesn't match. Have another look at the text on your phone and try again.",
+  "code_ok": "Well done, you're in. One important thing: a real surgery or bank will never phone you and ask for that code. If anyone asks for it, it's a scam.",
+  "scam_arrives": "Oh! Another text has just arrived on your phone. It says it's from your bank. Read it carefully. Do you think it's real, or a scam?",
+  "scam_right": "Well spotted, it is a scam. Can you find the clues? Tap the three parts of the message that look wrong.",
+  "scam_wrong": "That's alright, this one is tricky. It's actually a scam. Let's look for the clues together. Tap the three parts of the message that look wrong.",
+  "clue_urgent": "Yes. Scammers try to rush you, so you don't stop and think.",
+  "clue_link": "Yes. That isn't Penny Bank's real web address. Scammers make addresses that look nearly right.",
+  "clue_click": "Yes. A real bank won't send you a link and ask you to log in from a text.",
+  "scam_done": "Brilliant, you found all three. If you get a message like this, don't press the link. Delete it, or ring your bank on the number on the back of your card. Now, let's get back to booking.",
+  "book_reason": "You're signed in. Now tell the surgery why you'd like to be seen. Pick the closest one. There's no wrong answer.",
+  "book_slot": "Now pick a day, then press a time that suits you.",
+  "book_confirm": "Nearly done. Check the details are right, then press Confirm booking.",
+  "book_done": "You've booked your appointment! The surgery has sent a text to say so. Have a look at your phone.",
+  "badges": "Well done, you've done it all. You made an account, used a security code, spotted a scam, and booked an appointment. When you feel ready, you can try the real NHS App. It works in just the same way.",
+  "cleared": "All your practice details have been wiped. Nothing was saved. You can start again whenever you like.",
+  "bank_intro": "Welcome to Penny Bank's scam spotter. I'll show you some messages. For each one, decide if it's safe, or a scam.",
+  "bank_right": "That's right.",
+  "bank_wrong": "Not quite. Read why, underneath.",
+  "bank_done": "Great practice. Remember: if in doubt, don't click. Ring a number you already trust.",
+  "council_home": "This is Northbridge Council's website. Today we'll pay a council tax bill. Press the green button that says Pay council tax.",
+  "council_ref": "The council needs your account number. You'll find it on your paper bill, at the top on the right. I've put a pretend bill on the screen. Type the number from it into the box.",
+  "council_ref_wrong": "That number doesn't match the bill. Look again at the top right of the letter. It starts with the number nine.",
+  "council_amount": "Found it. Now choose how much to pay. Most people pay one month at a time. Pick one, then press Continue.",
+  "council_card": "This is the payment page. Before typing card details, always check the web address at the top, and look for the padlock. Then copy the numbers from the pretend card into the boxes. The yellow button can do it for you.",
+  "council_cvv": "The security code is the three numbers on the back of your card. It's fine to type it here, but never give your PIN. No website ever needs your PIN.",
+  "council_approve": "Look at your phone. Your bank wants to check it's really you paying. If the amount and the name are right, press Approve.",
+  "council_declined": "You pressed Decline, so the payment stopped. That's exactly right if you didn't recognise it. This time it's you paying, so let's try again.",
+  "council_done": "Payment done! You've paid your council tax online. Keep the reference number in case you need it.",
+  "soon": "This part of Practice Street is still being built. Try Riverside GP or Penny Bank for now."
+}
+</script>
+
+<script>
+(() => {
+  "use strict";
+  const LINES = JSON.parse(document.getElementById("coach-lines").textContent);
+  const $ = (s, r = document) => r.querySelector(s);
+  const site = $("#site");
+
+  // ---------- Session state (memory only: nothing is written to storage) ----------
+  const fresh = () => ({
+    screen: "hub", user: {}, code: "", badges: new Set(), reason: "", day: "", time: "", ref: "",
+    scamAnswered: false, clues: new Set(), bankIdx: 0, bankScore: 0, bankAnswered: false, gpDone: false, bankDone: false, councilDone: false, pay: {}, mail: {}, mailDone: false,
+    stats: { started: Date.now(), hints: {}, slips: [], visited: new Set() }
+  });
+  let S = fresh();
+  const PRACTICE = { name: "Pat Taylor", email: "pat.taylor@example.test", phone: "07700 900123", password: "TeapotBicycleCloud" };
+
+  // ---------- Voice: ElevenLabs clips if present, browser voice otherwise ----------
+  let voiceOn = true, current = null, lastLine = "start", manifest = null, audioUnlocked = false;
+  const clipCache = {};
+  fetch("audio/manifest.json").then(r => r.ok ? r.json() : null).then(m => { manifest = m; }).catch(() => {});
+  function stopVoice() {
+    if (current) { current.pause(); current = null; }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    $("#coach").classList.remove("talking");
+  }
+  function browserSpeak(text) {
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices();
+    u.voice = voices.find(v => /en-GB/i.test(v.lang) && /female|libby|sonia|serena|kate|martha/i.test(v.name)) || voices.find(v => /en-GB/i.test(v.lang)) || null;
+    u.lang = "en-GB"; u.rate = 0.92;
+    u.onend = () => $("#coach").classList.remove("talking");
+    $("#coach").classList.add("talking");
+    speechSynthesis.speak(u);
+  }
+  async function playClip(id) {
+    if (!manifest || !manifest.lines || !manifest.lines.includes(id)) return false;
+    try {
+      if (!clipCache[id]) {
+        const r = await fetch(`audio/${id}.mp3`); if (!r.ok) return false;
+        clipCache[id] = URL.createObjectURL(await r.blob());
+      }
+      const a = new Audio(clipCache[id]); current = a;
+      a.onended = () => $("#coach").classList.remove("talking");
+      $("#coach").classList.add("talking");
+      await a.play();
+      return true;
+    } catch (e) { return false; }
+  }
+  async function say(id) {
+    lastLine = id;
+    const text = LINES[id] || "";
+    $("#coach-text").textContent = text;
+    stopVoice();
+    if (!voiceOn || !audioUnlocked) return;
+    const ok = await playClip(id);
+    if (!ok && lastLine === id) browserSpeak(text);
+  }
+  $("#c-again").onclick = () => { audioUnlocked = true; say(lastLine); };
+  $("#t-voice").onclick = (e) => {
+    voiceOn = !voiceOn; audioUnlocked = true;
+    e.currentTarget.setAttribute("aria-pressed", voiceOn); e.currentTarget.textContent = voiceOn ? "Voice on" : "Voice off";
+    voiceOn ? say(lastLine) : stopVoice();
+  };
+  document.addEventListener("pointerdown", () => { audioUnlocked = true; }, { once: true, capture: true });
+
+  // ---------- Text size ----------
+  const sizes = [1, 1.18, 1.36]; let sizeIdx = 0;
+  $("#t-size").onclick = (e) => { sizeIdx = (sizeIdx + 1) % sizes.length; document.documentElement.style.setProperty("--scale", sizes[sizeIdx]); e.currentTarget.textContent = "Text size: " + ["A", "A+", "A++"][sizeIdx]; };
+
+  // ---------- "Show me where" ----------
+  let hintSel = null;
+  $("#c-show").onclick = () => {
+    audioUnlocked = true;
+    const el = hintSel && $(hintSel);
+    const task = taskOf(S.screen); if (task) S.stats.hints[task] = (S.stats.hints[task] || 0) + 1;
+    if (!el) { toast("Read what Sam says above, then follow along."); return; }
+    el.classList.remove("hint-target"); void el.offsetWidth; el.classList.add("hint-target");
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => el.classList.remove("hint-target"), 3200);
+  };
+
+  // ---------- Phone ----------
+  let clockMin = 30;
+  function sms(from, html, opts = {}) {
+    $("#phone-empty")?.remove();
+    document.querySelectorAll(".sms.new").forEach(n => n.classList.remove("new"));
+    const b = document.createElement("div");
+    b.className = "sms new"; b.innerHTML = `<span class="from">${from} · 10:${String(++clockMin).padStart(2, "0")}</span>${html}`;
+    if (opts.id) b.id = opts.id;
+    $("#phone-screen").appendChild(b); $("#phone-screen").scrollTop = 99999;
+    $("#clock").textContent = `10:${String(clockMin).padStart(2, "0")}`;
+    const p = $("#phone"); p.classList.remove("buzz"); void p.offsetWidth; p.classList.add("buzz");
+    return b;
+  }
+  function clearPhone() { $("#phone-screen").innerHTML = `<div class="phone-empty" id="phone-empty">Your pretend phone.<br>Text messages will appear here.</div>`; clockMin = 30; $("#clock").textContent = "10:30"; }
+
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600); }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Router ----------
+  function go(screen) { S.screen = screen; render(); site.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  $("#t-home").onclick = () => { audioUnlocked = true; go("hub"); };
+
+  function setUrl(host, path = "") { $("#url-text").innerHTML = `https://<b>${host}</b>${path}`; }
+  const GP_STEPS = ["Account", "Security code", "Scam check", "Book", "Done"];
+  function gpProgress(i) { return `<div class="progress" aria-label="Step ${i + 1} of ${GP_STEPS.length}">${GP_STEPS.map((s, k) => `<span class="${k === i ? "on" : k < i ? "past" : ""}">${k < i ? "✓ " : ""}${s}</span>`).join("")}</div>`; }
+  function taskOf(sc) { return sc.startsWith("mail") ? "mail" : sc.startsWith("gp") ? "gp" : sc.startsWith("council") ? "council" : sc === "bank" ? "bank" : null; }
+  function slip(text) { S.stats.slips.push({ task: taskOf(S.screen), text }); }
+  const MAIL_STEPS = ["New address", "Password", "Second lock", "Backup codes", "Locked out", "Back in"];
+  function mailProgress(i) { return `<div class="progress" aria-label="Step ${i + 1} of ${MAIL_STEPS.length}">${MAIL_STEPS.map((s, k) => `<span class="${k === i ? "on" : k < i ? "past" : ""}">${k < i ? "✓ " : ""}${s}</span>`).join("")}</div>`; }
+  const mailHead = `<div class="site-head"><div class="logo">PM</div><h2>Penny Mail<small>Free email for Practice Street</small></h2></div>`;
+  const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
+  function strength(v) {
+    const words = (v.match(/[A-Z][a-z]+/g) || []).length;
+    const common = /password|123|qwerty|letmein|pat|taylor|19\d\d|20\d\d/i.test(v);
+    if (!v) return { score: 0, label: "" };
+    if (v.length < 8 || common) return { score: 1, label: "Easy to guess" };
+    if (v.length >= 14 && words >= 3) return { score: 3, label: "Strong" };
+    return { score: 2, label: "Okay, but could be stronger" };
+  }
+  const CO_STEPS = ["Account", "Amount", "Card", "Bank check", "Done"];
+  function coProgress(i) { return `<div class="progress" aria-label="Step ${i + 1} of ${CO_STEPS.length}">${CO_STEPS.map((s, k) => `<span class="${k === i ? "on" : k < i ? "past" : ""}">${k < i ? "✓ " : ""}${s}</span>`).join("")}</div>`; }
+  const coHead = `<div class="site-head"><div class="logo">NC</div><h2>Northbridge Council<small>Council tax, bins and local services</small></h2></div>`;
+  const gpHead = `<div class="site-head"><div class="logo">RG</div><h2>Riverside GP<small>Riverside Medical Practice · Practice Street</small></h2></div>`;
+
+  const screens = {
+    hub() {
+      setUrl("practice-street.test"); hintSel = !S.mailDone ? "#shop-mail" : !S.gpDone ? "#shop-gp" : "#shop-bank";
+      const chip = (done, open) => done ? `<span class="chip done">✓ Finished</span>` : open ? `<span class="chip go">Ready to practise</span>` : `<span class="chip">Coming soon</span>`;
+      site.innerHTML = `
+        <div class="hub-hero">
+          <h1>Welcome to Practice Street</h1>
+          <p class="lead">A pretend town where you can practise doing things online. Pick a place to visit. Sam will talk you through it, step by step.</p>
+          ${audioUnlocked ? "" : `<button class="btn helper" id="begin" type="button">▶ Start with Sam talking</button>`}
+        </div>
+        <div class="street" role="list">
+          <button class="shop mail feature" id="shop-mail" role="listitem" type="button"><div class="awning"></div><div class="shop-body"><span class="chip start">Start here</span><h3>Penny Mail</h3><div class="shop-task">Protect your email: strong password, passkey, and getting back in when you're locked out</div>${chip(S.mailDone, true)}<span class="shop-task">About 7 minutes</span></div></button>
+          <button class="shop gp" id="shop-gp" role="listitem" type="button"><div class="awning"></div><div class="shop-body"><h3>Riverside GP</h3><div class="shop-task">Make an account and book a doctor's appointment</div>${chip(S.gpDone, true)}<span class="shop-task">About 5 minutes</span></div></button>
+          <button class="shop bank" id="shop-bank" role="listitem" type="button"><div class="awning"></div><div class="shop-body"><h3>Penny Bank</h3><div class="shop-task">Spot the scam: is this text safe?</div>${chip(S.bankDone, true)}<span class="shop-task">About 3 minutes</span></div></button>
+          <button class="shop council" id="shop-council" role="listitem" type="button"><div class="awning"></div><div class="shop-body"><h3>Northbridge Council</h3><div class="shop-task">Pay a council tax bill with a card</div>${chip(S.councilDone, true)}<span class="shop-task">About 4 minutes</span></div></button>
+        </div>
+        ${S.badges.size ? `<p style="margin-top:1.25rem">You have <b>${S.badges.size}</b> confidence badge${S.badges.size > 1 ? "s" : ""}. <button class="btn ghost" id="see-badges" type="button">See my badges</button></p>` : ""}`;
+      $("#begin")?.addEventListener("click", () => { audioUnlocked = true; $("#begin").remove(); say("start"); });
+      $("#shop-gp").onclick = () => go("gp_home");
+      $("#shop-mail").onclick = () => { S.mail = {}; go("mail_home"); };
+      $("#shop-bank").onclick = () => { S.bankIdx = 0; S.bankScore = 0; S.bankAnswered = false; go("bank"); };
+      $("#shop-council").onclick = () => { S.pay = {}; go("council_home"); };
+      $("#see-badges")?.addEventListener("click", () => go("badges"));
+      say("start");
+    },
+
+    gp_home() {
+      setUrl("riverside-gp.test"); hintSel = "#book";
+      site.innerHTML = `<div class="gp">${gpHead}
+        <h3>Welcome to Riverside GP</h3>
+        <p class="lead">You can book, check or cancel an appointment online, any time of day.</p>
+        <div class="row" style="margin-bottom:1.5rem"><button class="btn brand" id="book" type="button">Book an appointment</button><button class="btn ghost" id="rx" type="button">Order a repeat prescription</button></div>
+        <div class="panel"><b>Opening hours</b><br>Monday to Friday, 8am to 6:30pm.<br>If it's an emergency, call 999.</div></div>`;
+      $("#book").onclick = () => go("gp_signin");
+      $("#rx").onclick = () => toast("Not part of this practice. Try Book an appointment.");
+      say("gp_home");
+    },
+
+    gp_signin() {
+      setUrl("riverside-gp.test", "/sign-in"); hintSel = "#create";
+      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(0)}
+        <h3>Sign in to book</h3>
+        <div class="real" style="align-items:start">
+          <div class="panel stack"><b>I already have an account</b>
+            <div class="field"><label for="si-email">Email address</label><input id="si-email" type="email" autocomplete="off"></div>
+            <div class="field"><label for="si-pass">Password</label><input id="si-pass" type="password" autocomplete="off"></div>
+            <button class="btn ghost" id="si-go" type="button">Sign in</button></div>
+          <div class="panel stack"><b>I'm new here</b><p style="margin:0">Make an account. It takes about two minutes.</p><button class="btn brand" id="create" type="button">Create an account</button></div>
+        </div></div>`;
+      $("#si-go").onclick = () => toast("You don't have an account yet. Press Create an account.");
+      $("#create").onclick = () => go("gp_form");
+      say("gp_signin");
+    },
+
+    gp_form() {
+      setUrl("riverside-gp.test", "/create-account"); hintSel = "#fill";
+      const u = S.user;
+      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(0)}
+        <h3>Create your account</h3>
+        <form id="f" class="stack" novalidate>
+          <div><button class="btn helper" id="fill" type="button">Fill in practice details for me</button></div>
+          <div class="field"><label for="f-name">Full name</label><span class="help">For example: Pat Taylor</span><input id="f-name" autocomplete="off" value="${esc(u.name || "")}"></div>
+          <div class="field"><label for="f-email">Email address</label><span class="help">For example: pat.taylor@example.test</span><input id="f-email" type="email" autocomplete="off" value="${esc(u.email || "")}"><span class="err" id="e-email" hidden>An email address needs an @ sign, like name@example.test</span></div>
+          <div class="field"><label for="f-phone">Mobile phone number</label><span class="help">We'll text you a code. Use the pretend phone.</span><input id="f-phone" type="tel" inputmode="tel" autocomplete="off" value="${esc(u.phone || "")}"><span class="err" id="e-phone" hidden>A UK mobile number starts with 07 and has 11 numbers.</span></div>
+          <div class="field"><label for="f-pass">Make a password</label><span class="help">Tip: three random words, like TeapotBicycleCloud</span>
+            <div class="row"><input id="f-pass" type="password" autocomplete="new-password" value="${esc(u.password || "")}" style="flex:1"><button class="btn ghost" id="peek" type="button">Show</button></div>
+            <ul class="checks" id="pw-checks"><li data-k="len">At least 10 letters or numbers</li><li data-k="mix">Has a capital letter</li><li data-k="name">Doesn't contain your name</li></ul></div>
+          <div><button class="btn brand" id="create-acc" type="submit">Create account</button></div>
+        </form></div>`;
+      const f = $("#f");
+      const fields = { "f-name": "f_name", "f-email": "f_email", "f-phone": "f_phone", "f-pass": "f_password" };
+      Object.entries(fields).forEach(([id, line]) => $("#" + id).addEventListener("focus", () => { if (lastLine !== line) say(line); }));
+      const pw = () => {
+        const v = $("#f-pass").value, n = ($("#f-name").value.split(" ")[0] || "").toLowerCase();
+        const r = { len: v.length >= 10, mix: /[A-Z]/.test(v), name: !n || n.length < 2 || !v.toLowerCase().includes(n) };
+        document.querySelectorAll("#pw-checks li").forEach(li => li.classList.toggle("met", !!v && r[li.dataset.k]));
+        return r.len && r.mix && r.name;
+      };
+      const valid = () => {
+        const e = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("#f-email").value.trim());
+        const p = /^07\d{9}$/.test($("#f-phone").value.replace(/\s/g, ""));
+        return { name: $("#f-name").value.trim().length > 1, e, p, pw: pw() };
+      };
+      f.addEventListener("input", () => { pw(); const v = valid(); ["name", "email", "phone"].forEach((k, i) => $("#f-" + k).closest(".field").classList.toggle("ok", [v.name, v.e, v.p][i])); hintSel = (v.name && v.e && v.p && v.pw) ? "#create-acc" : "#fill"; });
+      $("#peek").onclick = () => { const i = $("#f-pass"); i.type = i.type === "password" ? "text" : "password"; $("#peek").textContent = i.type === "password" ? "Show" : "Hide"; };
+      $("#fill").onclick = async () => {
+        const order = [["f-name", PRACTICE.name], ["f-email", PRACTICE.email], ["f-phone", PRACTICE.phone], ["f-pass", PRACTICE.password]];
+        for (const [id, val] of order) { const el = $("#" + id); el.value = ""; for (const ch of val) { el.value += ch; await new Promise(r => setTimeout(r, 18)); } }
+        f.dispatchEvent(new Event("input")); hintSel = "#create-acc"; say("form_ready");
+      };
+      f.onsubmit = (ev) => {
+        ev.preventDefault(); const v = valid();
+        $("#e-email").hidden = v.e; $("#e-phone").hidden = v.p;
+        if (!v.name) { toast("Please type your name."); $("#f-name").focus(); return; }
+        if (!v.e) { $("#f-email").focus(); return; }
+        if (!v.p) { $("#f-phone").focus(); return; }
+        if (!v.pw) { toast("Your password needs all three green ticks."); $("#f-pass").focus(); return; }
+        S.user = { name: $("#f-name").value.trim(), email: $("#f-email").value.trim(), phone: $("#f-phone").value.trim(), password: "set" };
+        S.badges.add("account"); go("gp_code");
+      };
+      pw(); say("form_intro");
+    },
+
+    gp_code() {
+      setUrl("riverside-gp.test", "/verify"); hintSel = "#phone";
+      S.code = String(Math.floor(100000 + Math.random() * 900000));
+      const last = S.user.phone.replace(/\s/g, "").slice(-3);
+      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(1)}
+        <h3>Check it's you</h3>
+        <p class="lead">We've sent a 6-number code by text to your phone ending <b>${esc(last)}</b>.</p>
+        <form id="cf" class="stack" novalidate>
+          <div class="field"><label for="code">Enter the code</label><input id="code" class="code-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><span class="err" id="code-err" hidden>That code doesn't match. Check your phone and try again.</span></div>
+          <div class="row"><button class="btn brand" type="submit" id="code-go">Continue</button><button class="btn ghost" type="button" id="resend">Send a new code</button></div>
+        </form></div>`;
+      const send = () => sms("RiversideGP", `Your Riverside GP code is<br><span class="code">${S.code}</span><br>Never share this code. We will never ask for it.`);
+      setTimeout(send, 900);
+      $("#resend").onclick = () => { S.code = String(Math.floor(100000 + Math.random() * 900000)); send(); toast("New code sent to your phone"); };
+      $("#code").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); hintSel = e.target.value.length === 6 ? "#code-go" : "#phone"; });
+      $("#cf").onsubmit = (ev) => {
+        ev.preventDefault();
+        if ($("#code").value !== S.code) { $("#code-err").hidden = false; slip("Typed the GP text code wrongly"); say("code_wrong"); return; }
+        S.badges.add("code"); go("gp_scam");
+      };
+      say("code_sent");
+    },
+
+    gp_scam() {
+      setUrl("riverside-gp.test", "/welcome"); hintSel = "#scam-q";
+      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(2)}
+        <div class="result good">✓ You're signed in to Riverside GP</div>
+        <p style="margin-top:1rem">Wait a moment. Something is about to happen on your phone…</p>
+        <div class="scam-card stack" id="scam-q">
+          <h3 style="margin:0">A new text has arrived. Is it real?</h3>
+          <div class="scam-sms" id="scam-sms"><b>PennyBank</b><br>
+            <span>Your account has been LOCKED due to unusual activity. </span><button class="clue" data-c="urgent" type="button">You must act within 24 hours</button><span> or your money will be lost. </span><button class="clue" data-c="click" type="button">Log in now to unlock:</button> <button class="clue" data-c="link" type="button">http://penny-bank.secure-verify.co/login</button></div>
+          <div class="row" id="scam-btns"><button class="btn" id="say-real" type="button">It's real</button><button class="btn" id="say-scam" type="button" style="background:var(--bad);color:#fff">It's a scam</button></div>
+          <div id="clue-zone" hidden>
+            <p style="margin:.2rem 0"><b>Tap the 3 parts of the message that look wrong.</b> <span id="clue-count">0 of 3 found</span></p>
+            <ul class="clue-list" id="clue-list"></ul>
+          </div>
+        </div>
+        <div id="scam-next" style="margin-top:1rem" hidden><button class="btn brand" id="to-book" type="button">Carry on booking</button></div></div>`;
+      const CL = { urgent: "It rushes you. Real banks give you time.", link: "The web address isn't Penny Bank's real one.", click: "It asks you to log in from a text link." };
+      const q = $("#scam-q"); q.hidden = true; hintSel = "#phone";
+      say("code_ok");
+      setTimeout(() => { if (S.screen !== "gp_scam") return; q.hidden = false; hintSel = "#scam-q"; sms("PennyBank", `Your account has been LOCKED. Act within 24 hours or your money will be lost. Log in now: http://penny-bank.secure-verify.co/login`); say("scam_arrives"); }, 6500);
+      const answer = (right) => {
+        S.scamAnswered = true; $("#scam-btns").innerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Correct, it's a scam." : "It's actually a scam. That's OK, it's tricky!"}</div>`;
+        $("#clue-zone").hidden = false; hintSel = ".clue:not(.found)"; say(right ? "scam_right" : "scam_wrong");
+      };
+      $("#say-real").onclick = () => { slip("Thought the bank scam text was real"); answer(false); };
+      $("#say-scam").onclick = () => answer(true);
+      document.querySelectorAll(".clue").forEach(b => b.onclick = () => {
+        if (!S.scamAnswered) { toast("First decide: real, or a scam?"); return; }
+        const c = b.dataset.c; if (S.clues.has(c)) return;
+        S.clues.add(c); b.classList.add("found");
+        $("#clue-list").insertAdjacentHTML("beforeend", `<li class="found">✓ ${CL[c]}</li>`);
+        $("#clue-count").textContent = `${S.clues.size} of 3 found`;
+        if (S.clues.size === 3) { S.badges.add("scam"); $("#scam-next").hidden = false; hintSel = "#to-book"; say("scam_done"); }
+        else say("clue_" + c);
+      });
+      $("#to-book").onclick = () => go("gp_reason");
+    },
+
+    gp_reason() {
+      setUrl("riverside-gp.test", "/book/reason"); hintSel = ".choice";
+      const R = [["A new health problem", "Something that started recently"], ["An ongoing condition", "Like diabetes or asthma"], ["A medication review", "Check your repeat medicines"], ["Something else", "Tell the doctor on the day"]];
+      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(3)}
+        <h3>What is the appointment for?</h3><p>Choose the closest one.</p>
+        <div class="choices" role="group" aria-label="Reason">${R.map(([t, s]) => `<button class="choice" type="button" aria-pressed="${S.reason === t}" data-v="${esc(t)}">${t}<small>${s}</small></button>`).join("")}</div>
+        <div style="margin-top:1.25rem"><button class="btn brand" id="r-next" type="button" ${S.reason ? "" : "disabled"}>Continue</button></div></div>`;
+      document.querySelectorAll(".choice").forEach(b => b.onclick = () => { S.reason = b.dataset.v; document.querySelectorAll(".choice").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#r-next").disabled = false; hintSel = "#r-next"; });
+      $("#r-next").onclick = () => go("gp_slot");
+      say("book_reason");
+    },
+
+    gp_slot() {
+      setUrl("riverside-gp.test", "/book/time"); hintSel = ".choice";
+      const days = [["Monday 30 November", ["09:10", "11:40", "15:20"]], ["Tuesday 1 December", ["08:30", "10:00", "16:50"]], ["Wednesday 2 December", ["09:50", "14:10"]]];
+      const draw = () => {
+        const d = days.find(x => x[0] === S.day);
+        site.innerHTML = `<div class="gp">${gpHead}${gpProgress(3)}
+          <h3>Choose a day and time</h3><p>Dr Okafor · Face to face at Riverside GP</p>
+          <div class="days" role="group" aria-label="Day">${days.map(([n]) => `<button class="choice" type="button" aria-pressed="${S.day === n}" data-d="${n}">${n}</button>`).join("")}</div>
+          ${d ? `<p style="margin:1.25rem 0 0"><b>Times on ${d[0]}</b></p><div class="times" role="group" aria-label="Time">${d[1].map(t => `<button class="time" type="button" aria-pressed="${S.time === t}" data-t="${t}">${t}</button>`).join("")}</div>` : ""}
+          <div style="margin-top:1.25rem"><button class="btn brand" id="s-next" type="button" ${S.day && S.time ? "" : "disabled"}>Continue</button></div></div>`;
+        document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { S.day = b.dataset.d; S.time = ""; hintSel = ".time"; draw(); });
+        document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { S.time = b.dataset.t; hintSel = "#s-next"; draw(); });
+        $("#s-next").onclick = () => go("gp_confirm");
+      };
+      draw(); say("book_slot");
+    },
+
+    gp_confirm() {
+      setUrl("riverside-gp.test", "/book/check"); hintSel = "#confirm";
+      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(3)}
+        <h3>Check your booking</h3>
+        <div class="panel"><dl class="summary"><dt>Name</dt><dd>${esc(S.user.name)}</dd><dt>Reason</dt><dd>${esc(S.reason)}</dd><dt>When</dt><dd>${esc(S.day)} at ${esc(S.time)}</dd><dt>Who</dt><dd>Dr Okafor</dd><dt>Where</dt><dd>Riverside GP, 4 Mill Lane</dd></dl></div>
+        <div class="row" style="margin-top:1.25rem"><button class="btn brand" id="confirm" type="button">Confirm booking</button><button class="btn ghost" id="change" type="button">Change time</button></div></div>`;
+      $("#change").onclick = () => go("gp_slot");
+      $("#confirm").onclick = () => { S.ref = "RG-" + Math.floor(1000 + Math.random() * 9000); S.badges.add("booked"); S.gpDone = true; go("gp_done"); };
+      say("book_confirm");
+    },
+
+    gp_done() {
+      setUrl("riverside-gp.test", "/book/confirmed"); hintSel = "#to-badges";
+      site.innerHTML = `<div class="gp">${gpHead}${gpProgress(4)}
+        <div class="result good" style="font-size:1.2rem">✓ Appointment booked</div>
+        <div class="panel" style="margin-top:1rem"><dl class="summary"><dt>Reference</dt><dd>${S.ref}</dd><dt>When</dt><dd>${esc(S.day)} at ${esc(S.time)}</dd><dt>Who</dt><dd>Dr Okafor</dd></dl></div>
+        <p style="margin-top:1rem">We've sent a text to confirm. To cancel, sign in and choose "My appointments".</p>
+        <button class="btn brand" id="to-badges" type="button">See my confidence badges</button></div>`;
+      setTimeout(() => sms("RiversideGP", `Booked: ${esc(S.day)} at ${esc(S.time)} with Dr Okafor. Ref ${S.ref}. Reply CANCEL to cancel.`), 700);
+      $("#to-badges").onclick = () => go("badges");
+      say("book_done");
+    },
+
+    badges() {
+      setUrl("practice-street.test", "/my-badges"); hintSel = "#wipe";
+      const B = [["passphrase", "Aa", "Made a strong password"], ["vault", "PM", "Used a password manager"], ["passkey", "🔑", "Turned on a second lock"], ["recovered", "↺", "Got back into a locked account"], ["account", "AC", "Made an account"], ["code", "2S", "Used a security code"], ["scam", "!", "Spotted a scam"], ["booked", "GP", "Booked an appointment"], ["spotter", "★", "Scam spotter (Penny Bank)"], ["paid", "£", "Paid a bill safely"]];
+      site.innerHTML = `
+        <h1 style="font-size:2rem;margin-bottom:.4rem">Your confidence badges</h1>
+        <p class="lead">You earned ${S.badges.size} of ${B.length}. Each one is a real skill you can use on real websites.</p>
+        <div class="badges">${B.map(([k, m, t]) => `<div class="badge ${S.badges.has(k) ? "earned" : ""}"><div class="medal">${m}</div><b>${t}</b><small>${S.badges.has(k) ? "Earned" : "Not yet"}</small></div>`).join("")}</div>
+        <h3>Ready to try it for real?</h3>
+        <div class="real">
+          <div class="panel"><h4>Protect your real email</h4><p style="margin:0 0 .6rem">Most email providers have a security check page. Ask someone you trust to sit with you while you do yours.</p><a href="https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online" target="_blank" rel="noopener">NCSC: top tips for staying secure ↗</a></div>
+          <div class="panel"><h4>The real thing</h4><p style="margin:0 0 .6rem">The NHS App lets you book GP appointments in the same way. Ask someone you trust to sit with you the first time.</p><a href="https://www.nhs.uk/nhs-app/" target="_blank" rel="noopener">Open the real NHS App page ↗</a></div>
+        </div>
+        <div class="row" style="margin-top:1.5rem"><button class="btn ghost" id="b-home" type="button">Back to the street</button><button class="btn helper" id="wipe" type="button">Finish and wipe my details</button></div>`;
+      $("#b-home").onclick = () => go("hub");
+      $("#wipe").onclick = () => { S = fresh(); clearPhone(); go("wiped"); };
+      say("badges");
+    },
+
+    wiped() {
+      setUrl("practice-street.test", "/goodbye"); hintSel = "#again";
+      site.innerHTML = `<h1 style="font-size:2rem;margin-bottom:.5rem">All wiped</h1><p class="lead">Your pretend name, email, phone number and booking have been deleted. Practice Street never saves anything.</p><button class="btn" id="again" type="button">Start again</button>`;
+      $("#again").onclick = () => go("hub");
+      say("cleared");
+    },
+
+    mail_home() {
+      setUrl("pennymail.test"); hintSel = "#m-create";
+      site.innerHTML = `<div class="mail">${mailHead}
+        <h3>Email that's easy and safe</h3>
+        <p class="lead">Send messages, get letters from your doctor and council, and reset your other passwords.</p>
+        <div class="row"><button class="btn brand" id="m-create" type="button">Create a free email address</button><button class="btn ghost" id="m-signin" type="button">Sign in</button></div></div>`;
+      $("#m-create").onclick = () => go("mail_create");
+      $("#m-signin").onclick = () => toast("You don't have an address yet. Press Create a free email address.");
+      say("mail_home");
+    },
+
+    mail_create() {
+      setUrl("pennymail.test", "/sign-up"); hintSel = ".sugg";
+      const sug = ["pat.taylor", "pat.taylor58", "pattaylor.home"];
+      site.innerHTML = `<div class="mail">${mailHead}${mailProgress(0)}
+        <h3>Choose your email address</h3>
+        <form id="mf" class="stack" novalidate>
+          <div class="field"><label for="m-user">Your new address</label><span class="help">Letters, numbers and dots only</span>
+            <div class="row" style="gap:.4rem;flex-wrap:nowrap"><input id="m-user" autocomplete="off" value="${esc(S.mail.user || "")}" style="flex:1;min-width:0"><span style="font-weight:700;white-space:nowrap">@pennymail.test</span></div>
+            <div class="row" style="gap:.5rem;margin-top:.3rem"><span class="help">Ideas:</span>${sug.map(x => `<button class="choice sugg" type="button" style="min-height:2.6rem;padding:.3rem .8rem" data-u="${x}">${x}</button>`).join("")}</div>
+            <span class="err" id="u-err" hidden>Use at least 4 letters, numbers or dots.</span></div>
+          <div class="field" id="pw-field" hidden><label for="m-pass">Make a password</label><span class="help">Three random words joined together, like PuddleOrangeKettle</span>
+            <div class="row"><input id="m-pass" type="password" autocomplete="new-password" style="flex:1;min-width:0"><button class="btn ghost" id="m-peek" type="button">Show</button></div>
+            <div class="meter" aria-hidden="true"><i id="meter-bar"></i></div><b id="meter-label" aria-live="polite"></b>
+            <div class="row" style="margin-top:.4rem"><button class="btn helper" id="m-fill" type="button">Make one for me</button></div>
+            <details class="panel" style="margin-top:.5rem"><summary><b>Why not my birthday or pet's name?</b></summary><p style="margin:.6rem 0 0">Criminals use computers that try millions of common words, names and dates every second. Three random words are long and easy for you to remember, but very hard for a computer to guess.</p></details></div>
+          <div><button class="btn brand" id="m-next" type="submit">Continue</button></div>
+        </form></div>`;
+      const u = $("#m-user"), showPw = () => { if ($("#pw-field").hidden && /^[a-z0-9.]{4,}$/i.test(u.value)) { $("#pw-field").hidden = false; hintSel = "#m-pass"; say("mail_pass"); } };
+      document.querySelectorAll(".sugg").forEach(b => b.onclick = () => { u.value = b.dataset.u; showPw(); });
+      u.addEventListener("change", showPw);
+      const pw = $("#m-pass");
+      const meter = () => { const st = strength(pw.value); $("#meter-bar").style.width = (st.score / 3 * 100) + "%"; $("#meter-bar").dataset.s = st.score; $("#meter-label").textContent = st.label; if (st.score === 3) hintSel = "#m-next"; return st; };
+      pw.addEventListener("input", meter);
+      $("#m-peek").onclick = () => { pw.type = pw.type === "password" ? "text" : "password"; $("#m-peek").textContent = pw.type === "password" ? "Show" : "Hide"; };
+      $("#m-fill").onclick = async () => { pw.type = "text"; $("#m-peek").textContent = "Hide"; pw.value = ""; for (const ch of "PuddleOrangeKettle") { pw.value += ch; meter(); await new Promise(r => setTimeout(r, 30)); } };
+      $("#mf").onsubmit = ev => {
+        ev.preventDefault();
+        if (!/^[a-z0-9.]{4,}$/i.test(u.value)) { $("#u-err").hidden = false; return; }
+        if ($("#pw-field").hidden) { showPw(); return; }
+        const st = meter();
+        if (st.score < 3) { slip(`Tried a weak password first (${st.label.toLowerCase()})`); toast("Make it stronger: try three random words joined together."); pw.focus(); return; }
+        S.mail.user = u.value.toLowerCase(); S.mail.addr = S.mail.user + "@pennymail.test"; S.mail.pass = pw.value; S.badges.add("passphrase");
+        vaultPopup(() => go("mail_inbox"));
+      };
+      say("mail_create");
+    },
+
+    mail_inbox() {
+      setUrl("pennymail.test", "/inbox"); hintSel = "#m-check";
+      const secured = S.mail.secured;
+      site.innerHTML = `<div class="mail">${mailHead}${mailProgress(secured ? 4 : 2)}
+        <p style="margin:0 0 .8rem">Signed in as <b>${esc(S.mail.addr)}</b></p>
+        ${secured ? `<div class="result good">✓ Security check complete</div>` : `<div class="warnbar"><b>Your account isn't fully protected.</b> Add a second lock and a way back in. <button class="btn brand" id="m-check" type="button">Do my security check</button></div>`}
+        <ul class="inbox" aria-label="Inbox">
+          <li><button type="button" class="mailrow" id="mail-welcome"><b>Penny Mail</b><span>Welcome to Penny Mail, Pat!</span><time>10:41</time></button></li>
+          <li><button type="button" class="mailrow" id="mail-phish"><b>Penny Mail Security</b><span>⚠ Your mailbox is FULL. Verify now or lose your emails</span><time>10:42</time></button></li>
+          <li><button type="button" class="mailrow" id="mail-gp"><b>Riverside GP</b><span>Our new online booking is open</span><time>09:15</time></button></li>
+        </ul>
+        <div id="mail-view"></div>
+        ${secured ? `<div style="margin-top:1rem"><button class="btn brand" id="m-later" type="button">Continue the practice</button></div>` : ""}</div>`;
+      const view = $("#mail-view");
+      $("#mail-welcome").onclick = () => view.innerHTML = `<div class="panel"><b>From:</b> Penny Mail &lt;hello@pennymail.test&gt;<p style="margin:.6rem 0 0">Welcome! Your new address is ${esc(S.mail.addr)}. To keep it safe, do the security check at the top of your inbox.</p></div>`;
+      $("#mail-gp").onclick = () => view.innerHTML = `<div class="panel"><b>From:</b> Riverside GP &lt;news@riverside-gp.test&gt;<p style="margin:.6rem 0 0">You can now book appointments online. Visit Riverside GP on Practice Street.</p></div>`;
+      $("#mail-phish").onclick = () => { if (!S.mail.phishSeen) { S.mail.phishSeen = true; } view.innerHTML = `<div class="scam-card"><b>From:</b> Penny Mail Security &lt;alerts@<mark>pennymai1</mark>-support.com&gt;<p style="margin:.6rem 0">Your mailbox is FULL. Click below within 2 hours or all your emails will be deleted.</p><p class="result bad" style="margin:0">This is a scam. Look at the sender: "pennymai1" with a number 1, and it's not pennymail.test. It rushes you, too.</p></div>`; say("mail_phish"); };
+      $("#m-check")?.addEventListener("click", () => go("mail_2sv"));
+      $("#m-later")?.addEventListener("click", () => go("mail_later"));
+      say(secured ? "mail_secure" : "mail_inbox");
+    },
+
+    mail_2sv() {
+      setUrl("pennymail.test", "/security"); hintSel = "#pk";
+      site.innerHTML = `<div class="mail">${mailHead}${mailProgress(2)}
+        <h3>Add a second lock</h3>
+        <p>Choose how you'll prove it's you when you sign in.</p>
+        <div class="choices">
+          <button class="choice" id="pk" type="button"><b>Set up a passkey</b> <span class="chip go" style="margin-left:.3rem">Easiest</span><small>Use your phone's fingerprint, face or screen lock. Nothing to type, and scam websites can't steal it.</small></button>
+          <button class="choice" id="tx" type="button"><b>Text me a code</b><small>Penny Mail sends a 6-number code to your phone each time.</small></button>
+        </div>
+        <div id="two-zone" style="margin-top:1rem"></div></div>`;
+      $("#pk").onclick = () => {
+        $("#two-zone").innerHTML = `<div class="panel"><span class="spinner" aria-hidden="true"></span> Waiting for your phone…</div>`; hintSel = "#finger";
+        const box = sms("Phone screen lock", `<b>Create a passkey for pennymail.test?</b><br>Touch the sensor to confirm it's you.<div style="text-align:center;margin-top:.5rem"><button type="button" id="finger" class="finger" aria-label="Touch fingerprint sensor">☝</button></div>`);
+        $("#finger", box).onclick = () => { $("#finger", box).parentElement.innerHTML = "<b>✓ Passkey saved</b>"; S.mail.second = "passkey"; S.badges.add("passkey"); $("#two-zone").innerHTML = `<div class="result good">✓ Passkey added. You can sign in with your fingerprint.</div><div style="margin-top:1rem"><button class="btn brand" id="to-backup" type="button">Continue</button></div>`; hintSel = "#to-backup"; $("#to-backup").onclick = () => go("mail_backup"); say("mail_passkey_done"); };
+        say("mail_passkey");
+      };
+      $("#tx").onclick = () => {
+        S.mail.code = newCode(); sms("PennyMail", `Your Penny Mail code is <span class="code">${S.mail.code}</span>. Never share it.`); hintSel = "#tx-code";
+        $("#two-zone").innerHTML = `<form id="txf" class="stack" novalidate><div class="field"><label for="tx-code">Enter the code from your phone</label><input id="tx-code" class="code-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><span class="err" id="tx-err" hidden>That doesn't match. Check your phone.</span></div><button class="btn brand" type="submit">Turn on</button></form>`;
+        $("#txf").onsubmit = ev => { ev.preventDefault(); if ($("#tx-code").value.trim() !== S.mail.code) { $("#tx-err").hidden = false; slip("Typed the Penny Mail code wrongly"); return; } S.mail.second = "text"; S.badges.add("passkey"); go("mail_backup"); };
+        say("mail_sms2sv");
+      };
+      say("mail_2sv");
+    },
+
+    mail_backup() {
+      setUrl("pennymail.test", "/security/backup"); hintSel = "#bk-ok";
+      if (!S.mail.backup) S.mail.backup = Array.from({ length: 6 }, () => String(Math.floor(1000 + Math.random() * 9000)) + " " + String(Math.floor(1000 + Math.random() * 9000)));
+      site.innerHTML = `<div class="mail">${mailHead}${mailProgress(3)}
+        <h3>Your backup codes</h3>
+        <p>If you ever lose your phone, each code can get you back in once. Write them on paper. Don't keep them in your email.</p>
+        <div class="paper"><b>Penny Mail backup codes</b> <small>for ${esc(S.mail.addr)}</small><ol>${S.mail.backup.map(c => `<li>${c}</li>`).join("")}</ol></div>
+        <label class="tick"><input type="checkbox" id="bk-ok"> I've written these down and put them somewhere safe</label>
+        <div style="margin-top:1rem"><button class="btn brand" id="bk-go" type="button" disabled>Finish security check</button></div></div>`;
+      $("#bk-ok").onchange = e => { $("#bk-go").disabled = !e.target.checked; hintSel = "#bk-go"; };
+      $("#bk-go").onclick = () => { S.mail.secured = true; go("mail_inbox"); };
+      say("mail_backup");
+    },
+
+    mail_later() {
+      setUrl("pennymail.test"); hintSel = "#ml-go";
+      site.innerHTML = `<div class="mail later"><p class="eyebrow">Practice scene</p><h1 style="font-size:2rem;margin-bottom:.5rem">Two weeks later…</h1>
+        <p class="lead">You want to read an email from the surgery. But you can't remember your Penny Mail password.</p>
+        <p>This happens to everyone. Let's practise getting back in, calmly.</p>
+        <button class="btn brand" id="ml-go" type="button">Try to sign in</button></div>`;
+      $("#ml-go").onclick = () => go("mail_signin");
+      say("mail_later");
+    },
+
+    mail_signin() {
+      setUrl("pennymail.test", "/sign-in"); hintSel = "#ms-pass";
+      site.innerHTML = `<div class="mail">${mailHead}${mailProgress(4)}
+        <h3>Sign in</h3>
+        <form id="sf" class="stack" novalidate>
+          <div class="field"><label for="ms-email">Email address</label><input id="ms-email" value="${esc(S.mail.addr)}" autocomplete="off"></div>
+          <div class="field"><label for="ms-pass">Password</label><input id="ms-pass" type="password" autocomplete="off"><span class="err" id="ms-err" hidden>Wrong password. Try again, or reset it.</span><button class="linkbtn" id="forgot" type="button">Forgot password?</button></div>
+          <div><button class="btn brand" type="submit">Sign in</button></div>
+        </form></div>`;
+      $("#sf").onsubmit = ev => { ev.preventDefault(); $("#ms-err").hidden = false; hintSel = "#forgot"; say("mail_wrongpass"); };
+      $("#forgot").onclick = () => go("mail_recover");
+      say("mail_signin");
+    },
+
+    mail_recover() {
+      setUrl("pennymail.test", "/account-recovery"); hintSel = "#rc-text"; S.mail.rcCode = null;
+      const last = PRACTICE.phone.replace(/\s/g, "").slice(-3);
+      site.innerHTML = `<div class="mail">${mailHead}${mailProgress(4)}
+        <h3>Let's get you back in</h3><p>Choose a way to prove it's you.</p>
+        <div class="choices">
+          <button class="choice" id="rc-text" type="button"><b>Send a code to my phone</b><small>Phone number ending ${last}</small></button>
+          <button class="choice" id="rc-backup" type="button"><b>Use a backup code</b><small>From the paper you wrote down</small></button>
+        </div>
+        <div id="rc-zone" style="margin-top:1rem"></div></div>`;
+      const codeForm = (label, check, onOk) => {
+        $("#rc-zone").insertAdjacentHTML("beforeend", `<form id="rcf" class="stack" novalidate style="margin-top:1rem"><div class="field"><label for="rc-code">${label}</label><input id="rc-code" class="code-input" style="letter-spacing:.2em" inputmode="numeric" autocomplete="off"><span class="err" id="rc-err" hidden>That doesn't match. Check again.</span></div><button class="btn brand" type="submit" id="rc-go">Continue</button></form>`);
+        $("#rcf").onsubmit = ev => { ev.preventDefault(); if (!check($("#rc-code").value.replace(/\s/g, ""))) { $("#rc-err").hidden = false; slip("Typed a recovery code wrongly"); return; } onOk(); };
+      };
+      $("#rc-text").onclick = () => {
+        if (S.mail.rcCode) return;
+        S.mail.rcCode = newCode();
+        sms("PennyMail", `Your Penny Mail recovery code is <span class="code">${S.mail.rcCode}</span>. Never share it. Penny Mail will never ask for it.`);
+        $("#rc-zone").innerHTML = `<div class="panel"><span class="spinner" aria-hidden="true"></span> We've sent a code to your phone.</div>`; hintSel = "#phone";
+        setTimeout(() => {
+          if (S.screen !== "mail_recover") return;
+          sms("+44 7700 900999", `Hi this is Penny Mail Support 😊 we sent you a code by mistake. Please reply with the code so we can fix your account.`);
+          $("#rc-zone").innerHTML = `<div class="scam-card stack"><h3 style="margin:0">Another text arrived. What should you do?</h3><div class="row"><button class="btn" id="sc-reply" type="button">Reply with the code</button><button class="btn" id="sc-ignore" type="button" style="background:var(--bad);color:#fff">Ignore it, don't share</button></div></div>`;
+          hintSel = "#sc-ignore"; say("mail_scam");
+          const after = right => { if (!right) slip("Would have sent the recovery code to a fake support text"); else S.badges.add("scam"); $("#rc-zone .row").outerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Right. Real support never asks for your code." : "That would let a scammer into your email. Never send the code to anyone."}</div>`; say(right ? "mail_scam_right" : "mail_scam_wrong"); setTimeout(() => { if (S.screen !== "mail_recover") return; codeForm("Type the real code from Penny Mail", v => v === S.mail.rcCode, () => go("mail_newpass")); hintSel = "#rc-code"; }, 1200); };
+          $("#sc-reply").onclick = () => after(false); $("#sc-ignore").onclick = () => after(true);
+        }, 3500);
+      };
+      $("#rc-backup").onclick = () => {
+        $("#rc-zone").innerHTML = `<div class="paper"><b>Your paper note</b><ol>${S.mail.backup.map(c => `<li>${c}</li>`).join("")}</ol></div>`;
+        codeForm("Type any one backup code", v => S.mail.backup.map(c => c.replace(/\s/g, "")).includes(v), () => go("mail_newpass")); hintSel = "#rc-code";
+        say("mail_code");
+      };
+      say("mail_recover");
+    },
+
+    mail_newpass() {
+      setUrl("pennymail.test", "/account-recovery/new-password"); hintSel = "#np-fill";
+      site.innerHTML = `<div class="mail">${mailHead}${mailProgress(4)}
+        <div class="result good">✓ It's you. Now make a new password.</div>
+        <form id="npf" class="stack" novalidate style="margin-top:1rem">
+          <div class="field"><label for="np">New password</label><span class="help">Three new random words. Don't reuse your old one.</span><input id="np" type="text" autocomplete="new-password"><div class="meter" aria-hidden="true"><i id="np-bar"></i></div><b id="np-label"></b></div>
+          <div class="row"><button class="btn helper" id="np-fill" type="button">Make one for me</button><button class="btn brand" type="submit" id="np-go">Save and sign in</button></div>
+        </form></div>`;
+      const np = $("#np"); const m = () => { const st = strength(np.value); $("#np-bar").style.width = (st.score / 3 * 100) + "%"; $("#np-bar").dataset.s = st.score; $("#np-label").textContent = st.label; if (st.score === 3) hintSel = "#np-go"; return st; };
+      np.addEventListener("input", m);
+      $("#np-fill").onclick = async () => { np.value = ""; for (const ch of "LanternBiscuitMeadow") { np.value += ch; m(); await new Promise(r => setTimeout(r, 30)); } };
+      $("#npf").onsubmit = ev => { ev.preventDefault(); const st = m(); if (st.score < 3 || np.value === S.mail.pass) { toast(np.value === S.mail.pass ? "Use a different password to your old one." : "Make it stronger: three random words."); return; } S.mail.pass = np.value; vaultPopup(() => { S.badges.add("recovered"); S.mailDone = true; go("mail_done"); }, true); };
+      say("mail_newpass");
+    },
+
+    mail_done() {
+      setUrl("pennymail.test", "/inbox"); hintSel = "#md-badges";
+      site.innerHTML = `<div class="mail">${mailHead}${mailProgress(5)}
+        <div class="result good" style="font-size:1.2rem">✓ You're back in your email</div>
+        <div class="panel" style="margin-top:1rem"><b>What you practised</b><ul style="margin:.4rem 0 0"><li>A strong password made of three random words</li><li>Saving it in a password manager</li><li>${S.mail.second === "passkey" ? "A passkey with your fingerprint" : "Two-step verification by text"}</li><li>Writing down backup codes</li><li>Getting back in after forgetting your password</li><li>Ignoring a fake "support" text asking for your code</li></ul></div>
+        <div class="row" style="margin-top:1rem"><button class="btn brand" id="md-badges" type="button">See my confidence badges</button><button class="btn ghost" id="md-home" type="button">Back to the street</button></div></div>`;
+      $("#md-badges").onclick = () => go("badges");
+      $("#md-home").onclick = () => go("hub");
+      say("mail_done");
+    },
+
+    council_home() {
+      setUrl("northbridge-council.test"); hintSel = "#pay-ct";
+      site.innerHTML = `<div class="council">${coHead}
+        <h3>Council tax</h3><p class="lead">Pay your bill, set up a Direct Debit, or tell us you've moved home.</p>
+        <div class="row" style="margin-bottom:1.5rem"><button class="btn brand" id="pay-ct" type="button">Pay council tax</button><button class="btn ghost" id="moved" type="button">Tell us you've moved</button></div>
+        <div class="panel"><b>Bin collections</b><br>Green bins this week: Thursday.</div></div>`;
+      $("#pay-ct").onclick = () => go("council_ref");
+      $("#moved").onclick = () => toast("Not part of this practice. Try Pay council tax.");
+      say("council_home");
+    },
+
+    council_ref() {
+      setUrl("northbridge-council.test", "/pay/account"); hintSel = "#bill-ref";
+      site.innerHTML = `<div class="council">${coHead}${coProgress(0)}
+        <h3>Find your account number</h3>
+        <div class="real" style="align-items:start">
+          <div class="bill" aria-label="Pretend council tax bill">
+            <div class="bill-top"><div><b>Northbridge Council</b><br><small>Council Tax Bill 2026/27</small></div><div class="bill-ref" id="bill-ref"><small>Account number</small><b>9004 1172</b></div></div>
+            <p style="margin:.6rem 0 .3rem">Pat Taylor<br>12 Practice Street<br>Northbridge NB1 2PS</p>
+            <table class="bill-tbl"><tr><td>Band</td><td>B</td></tr><tr><td>Total for year</td><td>£1,420.00</td></tr><tr><td>10 monthly payments of</td><td>£142.00</td></tr></table>
+            <small class="pretend">PRETEND BILL · FOR PRACTICE ONLY</small>
+          </div>
+          <form id="rf" class="stack" novalidate>
+            <div class="field"><label for="acc">Account number</label><span class="help">8 numbers, at the top right of your bill</span><input id="acc" inputmode="numeric" autocomplete="off"><span class="err" id="acc-err" hidden>That doesn't match. Check the top right of the bill.</span></div>
+            <button class="btn brand" id="acc-go" type="submit">Find my account</button>
+          </form>
+        </div></div>`;
+      $("#acc").addEventListener("input", e => { if (e.target.value.replace(/\D/g, "").length === 8) hintSel = "#acc-go"; });
+      $("#rf").onsubmit = ev => {
+        ev.preventDefault();
+        if ($("#acc").value.replace(/\D/g, "") !== "90041172") { $("#acc-err").hidden = false; say("council_ref_wrong"); return; }
+        go("council_amount");
+      };
+      say("council_ref");
+    },
+
+    council_amount() {
+      setUrl("northbridge-council.test", "/pay/amount"); hintSel = ".choice";
+      const A = [["142.00", "This month's payment", "Due 1 December"], ["284.00", "Two months", "December and January"], ["1278.00", "Everything left this year", "Nine payments"]];
+      site.innerHTML = `<div class="council">${coHead}${coProgress(1)}
+        <h3>How much do you want to pay?</h3>
+        <div class="panel" style="margin-bottom:1rem"><dl class="summary"><dt>Account</dt><dd>9004 1172</dd><dt>Address</dt><dd>12 Practice Street</dd><dt>Left to pay</dt><dd>£1,278.00</dd></dl></div>
+        <div class="choices" role="group" aria-label="Amount">${A.map(([v, t, s]) => `<button class="choice" type="button" aria-pressed="${S.pay.amount === v}" data-v="${v}">£${Number(v).toLocaleString("en-GB", { minimumFractionDigits: 2 })} · ${t}<small>${s}</small></button>`).join("")}</div>
+        <div style="margin-top:1.25rem"><button class="btn brand" id="a-next" type="button" ${S.pay.amount ? "" : "disabled"}>Continue</button></div></div>`;
+      document.querySelectorAll(".choice").forEach(b => b.onclick = () => { S.pay.amount = b.dataset.v; document.querySelectorAll(".choice").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#a-next").disabled = false; hintSel = "#a-next"; });
+      $("#a-next").onclick = () => go("council_card");
+      say("council_amount");
+    },
+
+    council_card() {
+      setUrl("pay.northbridge-council.test", "/card"); hintSel = "#url";
+      const amt = "£" + Number(S.pay.amount).toLocaleString("en-GB", { minimumFractionDigits: 2 });
+      site.innerHTML = `<div class="council">${coHead}${coProgress(2)}
+        <h3>Pay ${amt} by card</h3>
+        <div class="real" style="align-items:start">
+          <div class="card-pic" aria-label="Pretend bank card"><div class="card-bank">Penny Bank <small>PRETEND CARD</small></div><div class="card-chip"></div><div class="card-num">4000 0012 3456 7899</div><div class="card-row"><span>P TAYLOR</span><span>Expires 08/29</span></div><div class="card-back">Security code on back: <b>314</b></div></div>
+          <form id="pf" class="stack" novalidate>
+            <div><button class="btn helper" id="pfill" type="button">Copy the card details for me</button></div>
+            <div class="field"><label for="c-num">Card number</label><input id="c-num" inputmode="numeric" autocomplete="off"></div>
+            <div class="field"><label for="c-exp">Expiry date</label><span class="help">Month / Year, like 08/29</span><input id="c-exp" autocomplete="off" style="max-width:10rem"></div>
+            <div class="field"><label for="c-cvv">Security code</label><span class="help">3 numbers on the back of the card</span><input id="c-cvv" inputmode="numeric" maxlength="3" autocomplete="off" style="max-width:8rem"></div>
+            <span class="err" id="c-err" hidden>Some details don't match the card. Check each box against the pretend card.</span>
+            <button class="btn brand" id="c-go" type="submit">Pay ${amt}</button>
+          </form>
+        </div></div>`;
+      setTimeout(() => { if (S.screen === "council_card" && hintSel === "#url") hintSel = "#pfill"; }, 4000);
+      $("#c-cvv").addEventListener("focus", () => { if (lastLine !== "council_cvv") say("council_cvv"); });
+      $("#pfill").onclick = async () => {
+        for (const [id, val] of [["c-num", "4000 0012 3456 7899"], ["c-exp", "08/29"], ["c-cvv", "314"]]) { const el = $("#" + id); el.value = ""; for (const ch of val) { el.value += ch; await new Promise(r => setTimeout(r, 22)); } }
+        hintSel = "#c-go";
+      };
+      $("#pf").onsubmit = ev => {
+        ev.preventDefault();
+        const ok = $("#c-num").value.replace(/\s/g, "") === "4000001234567899" && $("#c-exp").value.replace(/\s/g, "") === "08/29" && $("#c-cvv").value === "314";
+        $("#c-err").hidden = ok; if (!ok) return;
+        go("council_approve");
+      };
+      say("council_card");
+    },
+
+    council_approve() {
+      setUrl("pay.northbridge-council.test", "/check"); hintSel = "#approve";
+      const amt = "£" + Number(S.pay.amount).toLocaleString("en-GB", { minimumFractionDigits: 2 });
+      site.innerHTML = `<div class="council">${coHead}${coProgress(3)}
+        <h3>Waiting for your bank</h3><p class="lead">Penny Bank is checking it's really you. Look at your phone.</p>
+        <div class="panel"><span class="spinner" aria-hidden="true"></span> Please don't close this page.</div></div>`;
+      const box = sms("Penny Bank app", `<b>Is this you?</b><br>Pay <b>${amt}</b> to <b>Northbridge Council</b><div class="row" style="margin-top:.5rem;gap:.5rem"><button class="btn" id="approve" type="button" style="background:var(--good);color:var(--surface);min-height:2.8rem;padding:.4rem 1rem;font-size:1rem">Approve</button><button class="btn ghost" id="decline" type="button" style="min-height:2.8rem;padding:.4rem 1rem;font-size:1rem">Decline</button></div>`);
+      $("#approve", box).onclick = () => { $(".row", box).innerHTML = "<b>✓ Approved</b>"; S.pay.ref = "NBC-" + Math.floor(100000 + Math.random() * 900000); S.badges.add("paid"); S.councilDone = true; go("council_done"); };
+      $("#decline", box).onclick = () => { $(".row", box).innerHTML = "<b>Declined</b>"; say("council_declined"); setTimeout(() => { if (S.screen === "council_approve") render(); }, 6000); };
+      say("council_approve");
+    },
+
+    council_done() {
+      setUrl("pay.northbridge-council.test", "/receipt"); hintSel = "#co-badges";
+      const amt = "£" + Number(S.pay.amount).toLocaleString("en-GB", { minimumFractionDigits: 2 });
+      site.innerHTML = `<div class="council">${coHead}${coProgress(4)}
+        <div class="result good" style="font-size:1.2rem">✓ Payment received</div>
+        <div class="panel" style="margin-top:1rem"><dl class="summary"><dt>Amount</dt><dd>${amt}</dd><dt>Account</dt><dd>9004 1172</dd><dt>Reference</dt><dd>${S.pay.ref}</dd></dl></div>
+        <p style="margin-top:1rem">Write down the reference or take a photo of this page.</p>
+        <button class="btn brand" id="co-badges" type="button">See my confidence badges</button></div>`;
+      $("#co-badges").onclick = () => go("badges");
+      say("council_done");
+    },
+
+    bank() {
+      setUrl("penny-bank.test", "/scam-spotter");
+      const M = [
+        { from: "PennyBank", text: "We've noticed a payment of £849.99 to AMZN-Shop. If this wasn't you, call us now on 0161 496 0000 or click pennybank-help.com", scam: true, why: "Penny Bank's number is on the back of your card. This message gives its own number and a strange link, and the scary amount is meant to panic you." },
+        { from: "Royal Post", text: "Your parcel could not be delivered. Pay a £1.45 redelivery fee: royalpost-redeliver.info", scam: true, why: "Delivery firms don't text asking for small fees through a link. The tiny amount is a trick to get your card details." },
+        { from: "RiversideGP", text: "Reminder: your appointment is on Mon 30 Nov at 09:10 with Dr Okafor. Reply CANCEL if you can't attend.", scam: false, why: "This one is safe. It has no link, doesn't ask for money or details, and matches an appointment you booked." },
+        { from: "Mum", text: "Hi it's me, I dropped my phone in the sink, this is my new number. Can you send £300 for a new one? I'll explain later x", scam: true, why: "The 'Hi Mum' or 'Hi Dad' scam. Always ring the person on their old number before sending any money." }
+      ];
+      const m = M[S.bankIdx];
+      if (!m) {
+        S.bankDone = true; if (S.bankScore >= 3) S.badges.add("spotter"); hintSel = "#bk-badges";
+        site.innerHTML = `<div class="bank"><div class="site-head"><div class="logo">PB</div><h2>Penny Bank<small>Scam spotter</small></h2></div>
+          <h3>You got ${S.bankScore} out of ${M.length}</h3><p class="lead">${S.bankScore >= 3 ? "Great scam spotting. You earned the Scam spotter badge." : "Good practice. Have another go any time."}</p>
+          <div class="panel"><b>Remember</b><ul><li>Don't press links in unexpected texts.</li><li>Ring a number you already trust, like the one on your card.</li><li>Your bank will never ask for your PIN or a security code.</li></ul></div>
+          <div class="row" style="margin-top:1.25rem"><button class="btn brand" id="bk-badges" type="button">See my badges</button><button class="btn ghost" id="bk-again" type="button">Play again</button></div></div>`;
+        $("#bk-badges").onclick = () => go("badges");
+        $("#bk-again").onclick = () => { S.bankIdx = 0; S.bankScore = 0; S.bankAnswered = false; render(); };
+        say("bank_done"); return;
+      }
+      hintSel = S.bankAnswered ? "#bk-next" : "#bk-btns";
+      site.innerHTML = `<div class="bank"><div class="site-head"><div class="logo">PB</div><h2>Penny Bank<small>Scam spotter</small></h2></div>
+        <p><b>Message ${S.bankIdx + 1} of ${M.length}.</b> This text has just arrived on your phone. Is it safe, or a scam?</p>
+        <div class="scam-sms"><b>${esc(m.from)}</b><br>${esc(m.text)}</div>
+        <div class="row" id="bk-btns" style="margin-top:1rem"><button class="btn" id="bk-safe" type="button" style="background:var(--good);color:var(--surface)">Safe</button><button class="btn" id="bk-scam" type="button" style="background:var(--bad);color:#fff">Scam</button></div>
+        <div id="bk-res" style="margin-top:1rem"></div></div>`;
+      if (!S.bankAnswered) { setTimeout(() => sms(m.from, esc(m.text)), 400); if (S.bankIdx === 0) say("bank_intro"); }
+      const pick = (saidScam) => {
+        if (S.bankAnswered) return; S.bankAnswered = true;
+        const right = saidScam === m.scam; if (right) S.bankScore++; else slip(`Scam spotter: got "${m.from}" wrong`);
+        $("#bk-res").innerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Right!" : "Not quite."} ${m.scam ? "It's a scam." : "It's safe."}</div><p style="margin-top:.8rem">${esc(m.why)}</p><button class="btn brand" id="bk-next" type="button">Next message</button>`;
+        hintSel = "#bk-next"; say(right ? "bank_right" : "bank_wrong");
+        $("#bk-next").onclick = () => { S.bankIdx++; S.bankAnswered = false; render(); };
+      };
+      $("#bk-safe").onclick = () => pick(false);
+      $("#bk-scam").onclick = () => pick(true);
+    }
+  };
+
+  // ---------- Pretend password manager ----------
+  function vaultPopup(next, update) {
+    const v = document.createElement("div"); v.className = "vault"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "Password manager");
+    v.innerHTML = `<div class="vault-head">🔒 Practice Vault <small>pretend password manager</small></div><p style="margin:.4rem 0 .8rem">${update ? "Update" : "Save"} the password for <b>pennymail.test</b>?<br><small>${esc(S.mail.addr)} · ••••••••••••</small></p><div class="row"><button class="btn brand" id="v-save" type="button">${update ? "Update" : "Save"} password</button><button class="btn ghost" id="v-no" type="button">Not now</button></div>`;
+    $(".browser").appendChild(v); hintSel = "#v-save"; v.scrollIntoView({ behavior: "smooth", block: "center" }); $("#v-save").focus({ preventScroll: true });
+    $("#v-save").onclick = () => { S.badges.add("vault"); S.mail.vault = true; v.remove(); toast("Saved in Practice Vault"); next(); };
+    $("#v-no").onclick = () => { v.remove(); say("mail_vault_no"); setTimeout(next, 3500); };
+    if (!update) say("mail_vault");
+  }
+
+  // ---------- Privacy panel and helper view ----------
+  const IDLE_MIN = 15; let lastActive = Date.now();
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { lastActive = Date.now(); }, true));
+  function wipeAll() { S = fresh(); clearPhone(); closeSheet(); go("wiped"); }
+  setInterval(() => {
+    if (Date.now() - lastActive > IDLE_MIN * 60000 && (S.badges.size || S.screen !== "hub")) wipeAll();
+    const left = $("#idle-left"); if (left) { const ms = Math.max(0, IDLE_MIN * 60000 - (Date.now() - lastActive)); left.textContent = `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`; }
+  }, 1000);
+  function closeSheet() { $("#sheet")?.remove(); }
+  function sheet(title, html) {
+    closeSheet();
+    const d = document.createElement("div"); d.id = "sheet"; d.className = "sheet-wrap";
+    d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${title}"><div class="row" style="justify-content:space-between"><h2>${title}</h2><button class="btn ghost" id="sh-close" type="button">Close</button></div>${html}</div>`;
+    document.body.appendChild(d); $("#sh-close").onclick = closeSheet; d.onclick = e => { if (e.target === d) closeSheet(); }; $("#sh-close").focus();
+  }
+  $("#t-privacy").onclick = () => {
+    audioUnlocked = true;
+    const held = [];
+    if (S.mail.addr) held.push(["Pretend email address", S.mail.addr]);
+    if (S.mail.pass) held.push(["Pretend email password", "•".repeat(S.mail.pass.length) + " (hidden)"]);
+    if (S.user.name) held.push(["Pretend name", S.user.name]);
+    if (S.user.email) held.push(["Pretend email (GP)", S.user.email]);
+    if (S.user.phone) held.push(["Pretend phone number", S.user.phone]);
+    if (S.day) held.push(["GP booking", `${S.day} ${S.time}`]);
+    if (S.pay.amount) held.push(["Council payment", "£" + S.pay.amount + " on a pretend card"]);
+    sheet("Your privacy", `
+      <div class="shield-grid">
+        <div class="shield good"><b>Saved on this computer</b><span>Nothing</span></div>
+        <div class="shield good"><b>Sent over the internet</b><span>Nothing</span></div>
+        <div class="shield good"><b>Real accounts touched</b><span>None</span></div>
+      </div>
+      <h3 style="font-size:1.1rem;margin:1rem 0 .4rem">Held in this page's memory right now</h3>
+      ${held.length ? `<dl class="summary">${held.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : `<p>Nothing yet.</p>`}
+      <p style="margin-top:1rem">All details are pretend test data. Text messages are simulated on the pretend phone. Everything is wiped when you press Wipe, close the page, or after <b id="idle-left">${IDLE_MIN}:00</b> with no activity.</p>
+      <button class="btn helper" id="sh-wipe" type="button">Wipe everything now</button>`);
+    $("#sh-wipe").onclick = wipeAll;
+    say("privacy");
+  };
+  $("#t-helper").onclick = () => {
+    audioUnlocked = true;
+    const T = [["mail", "Protect your email (Penny Mail)", S.mailDone], ["gp", "Book a GP appointment", S.gpDone], ["bank", "Scam spotter (Penny Bank)", S.bankDone], ["council", "Pay council tax", S.councilDone]];
+    const cur = taskOf(S.screen);
+    const mins = Math.max(1, Math.round((Date.now() - S.stats.started) / 60000));
+    const totalHints = Object.values(S.stats.hints).reduce((a, b) => a + b, 0);
+    const next = !S.mailDone ? "Protect your email with Penny Mail" : !S.gpDone ? "Book a GP appointment" : !S.bankDone ? "Scam spotter" : !S.councilDone ? "Pay council tax" : "Try a real account together, side by side";
+    sheet("Helper view", `
+      <p>For a family member, tutor or volunteer sitting with the learner. Read it together, then close it. Nothing here is saved.</p>
+      <div class="shield-grid"><div class="shield"><b>Time practising</b><span>${mins} min</span></div><div class="shield"><b>Badges</b><span>${S.badges.size}</span></div><div class="shield"><b>"Show me where" used</b><span>${totalHints}×</span></div></div>
+      <table class="htable"><thead><tr><th>Task</th><th>Status</th><th>Hints</th></tr></thead><tbody>
+      ${T.map(([k, n, d]) => `<tr><td>${n}</td><td>${d ? `<span class="chip done">Finished</span>` : cur === k ? `<span class="chip go">In progress</span>` : `<span class="chip">Not started</span>`}</td><td>${S.stats.hints[k] || 0}</td></tr>`).join("")}
+      </tbody></table>
+      <h3 style="font-size:1.1rem;margin:1rem 0 .4rem">Worth talking about</h3>
+      ${S.stats.slips.length ? `<ul>${S.stats.slips.map(x => `<li>${esc(x.text)}</li>`).join("")}</ul>` : `<p>No slips so far. Ask what felt easy and what felt confusing.</p>`}
+      <p><b>Suggested next:</b> ${next}</p>`);
+    say("helper");
+  };
+
+  function render() { (screens[S.screen] || screens.hub)(); }
+  render();
+  if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+})();
+</script>
