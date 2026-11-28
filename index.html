@@ -53,6 +53,35 @@
 </main>
 <div id="toast" class="toast" hidden role="status"></div>
 
+<button id="a11y-toggle" aria-expanded="false" aria-controls="a11y-panel">
+  Accessibility
+</button>
+
+<section id="a11y-panel" aria-label="Accessibility settings" hidden>
+  <h2>Accessibility settings</h2>
+
+  <div class="a11y-row">
+    <span id="size-label">Text size</span>
+    <div role="group" aria-labelledby="size-label">
+      <button id="text-smaller" aria-label="Decrease text size">A-</button>
+      <button id="text-reset" aria-label="Reset text size">A</button>
+      <button id="text-larger" aria-label="Increase text size">A+</button>
+    </div>
+  </div>
+
+  <label class="a11y-row">
+    <input type="checkbox" id="high-contrast">
+    High contrast
+  </label>
+
+  <label class="a11y-row">
+    <input type="checkbox" id="simple-nav">
+    Simple navigation
+  </label>
+
+  <button id="a11y-reset">Reset all settings</button>
+</section>
+
 <!-- Coach lines. tools/generate-voice.mjs reads this block to make the ElevenLabs audio files. Keep it valid JSON. -->
 <script id="coach-lines" type="application/json">
 {
@@ -952,6 +981,8 @@
   if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
 })();
 </script>
+
+<script src="accessibility.js"></script>
 
 </body>
 </html>
