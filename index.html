@@ -240,7 +240,7 @@
     stats: { started: Date.now(), hints: {}, slips: [], visited: new Set(), solo: null, soloResults: [] }
   });
   let S = fresh();
-  let stepHistory = [], stepStart = null, screenVersion = 0;
+  let stepHistory = [], stepStart = null, stepStartScreen = null, screenVersion = 0;
   // Screen callbacks must not update a screen the learner has left or retried.
   function later(fn, delay) {
     const version = screenVersion;
@@ -403,7 +403,9 @@
     S = structuredClone(retry || restartQuiz ? saved.start : saved.state);
     S.stats = stats;
     clearPhone();
-    render();
+    stepStartScreen = null; render();
+    // After Back, Retry should still go to how this step looked when it was first reached
+    stepStart = structuredClone(saved.start); stepStartScreen = S.screen;
     if (!retry && !restartQuiz) {
       for (const field of saved.fields) {
         const el = document.getElementById(field.id);
@@ -1516,7 +1518,9 @@
     if (S.stats.solo && taskOf(S.screen) !== S.stats.solo.task) endSolo();
     if (!taskOf(S.screen)) { stepHistory = []; clearPhone(); }
     if (S.screen === "gp_scam") { S.scamAnswered = false; S.clues = new Set(); }
-    stepStart = structuredClone(S);
+    // Remember the state from when this step was first entered, so Retry clears what was typed here.
+    // A re-render of the same step keeps it (the bank quiz moves on question by question, so it updates).
+    if (S.screen !== stepStartScreen || S.screen === "bank") { stepStart = structuredClone(S); stepStartScreen = S.screen; }
     (screens[S.screen] || screens.hub)();
     addStepControls();
     syncSoloPanel();
