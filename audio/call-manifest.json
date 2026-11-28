@@ -1,0 +1,21 @@
+{
+  "model": "eleven_multilingual_v2",
+  "voices": {
+    "caller": "JBFqnCBsd6RMkjVDRZzb",
+    "line159": "pFZP5JQG7iQjIQuC4Bku",
+    "bank": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "lines": [
+    "b_hello",
+    "b_safe",
+    "b_shared",
+    "c_card",
+    "c_hello",
+    "c_rush",
+    "c_thanks",
+    "c_trust",
+    "l_connect",
+    "l_other",
+    "l_welcome"
+  ]
+}
