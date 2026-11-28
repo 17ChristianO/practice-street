@@ -517,6 +517,37 @@ body.simple-nav .decorative { display: none; }
 #a11y-panel input[type="checkbox"] { width: 1.3rem; height: 1.3rem; order: 2; }
 #a11y-done { background: var(--accent) !important; color: var(--accent-ink) !important; border-color: var(--accent) !important; margin-left: .5rem; }
 @media (max-width: 600px) { .tools { width: 100%; } .tools .tool { flex: 1; justify-content: center; } }
+
+/* ---------- 24. Independent practice ("Try it on your own") ----------
+   Same calm look: neutral surfaces, one filled button, words beside icons, no colour-only meaning. */
+.coach[hidden], .solo-coach[hidden], .solo-coach [hidden] { display: none; }
+/* side panel shown instead of Sam while trying on your own */
+.solo-coach { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.solo-coach-title { margin: 0; font-weight: 700; color: var(--muted); font-size: .9rem; }
+.solo-status { margin: 0; font-size: 1rem; }
+.solo-task { background: var(--bg); border-radius: .6rem; padding: .7rem .8rem; font-size: .92rem; }
+.solo-task dl.summary { margin-top: .4rem; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.solo-task dl.summary dd { margin-bottom: .45rem; overflow-wrap: break-word; }
+.solo-coach .btn { align-self: flex-start; }
+.solo-hint-text { margin: 0; padding: .7rem .8rem; border-left: 4px solid var(--focus); background: var(--accent-soft); border-radius: .4rem; }
+.solo-hint-text:empty, .solo-count:empty { display: none; }
+.solo-count { margin: 0; color: var(--muted); font-size: .9rem; }
+/* brief before a run */
+.solo-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin: 1.25rem 0; max-width: 34rem; }
+.solo-card h3 { font-size: 1.15rem; }
+/* offer on the badges page */
+.solo-offer { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 2rem; }
+/* result at the end of a run */
+.solo-result { border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 1.5rem; }
+.solo-result h3 { margin-bottom: .5rem; }
+.solo-level { display: flex; align-items: center; gap: .5rem; margin: 0 0 1rem; font-size: 1.1rem; }
+.solo-level .ico { width: 1.4em; height: 1.4em; }
+.solo-own .ico { color: var(--good); }
+.solo-little .ico, .solo-more .ico { color: var(--accent); }
+/* helper view table: small note under the task name */
+.solo-table td small { display: block; color: var(--muted); font-size: .82rem; }
+/* inside the GP pages, keep the result square like the rest of the service */
+.svc-gov .solo-result { border-radius: 0; border-color: var(--line); border-left-color: var(--ink); }
 </style>
 
 <div class="strip" role="banner">
@@ -539,6 +570,14 @@ body.simple-nav .decorative { display: none; }
   </section>
 
   <aside class="side" aria-label="Your helpers">
+    <div class="solo-coach" id="solo-coach" hidden>
+      <p class="solo-coach-title">Trying it on your own</p>
+      <p class="solo-status" id="solo-status"></p>
+      <div class="solo-task" id="solo-task"></div>
+      <button class="btn ghost" id="solo-hint" type="button">I need a hint</button>
+      <p class="solo-hint-text" id="solo-hint-text" aria-live="polite"></p>
+      <p class="solo-count" id="solo-count" aria-live="polite"></p>
+    </div>
     <div class="coach" id="coach" aria-live="polite">
       <div class="coach-face" aria-hidden="true">S</div>
       <div>
@@ -736,7 +775,7 @@ body.simple-nav .decorative { display: none; }
   const fresh = () => ({
     screen: "hub", user: {}, code: "", badges: new Set(), reason: "", day: "", time: "", ref: "",
     scamAnswered: false, clues: new Set(), bankIdx: 0, bankScore: 0, bankAnswered: false, gpDone: false, bankDone: false, councilDone: false, helpIdx: 0, helpDone: false, pay: {}, mail: {}, mailDone: false,
-    stats: { started: Date.now(), hints: {}, slips: [], visited: new Set() }
+    stats: { started: Date.now(), hints: {}, slips: [], visited: new Set(), solo: null, soloResults: [] }
   });
   let S = fresh();
   let stepHistory = [], stepStart = null, screenVersion = 0;
@@ -782,6 +821,7 @@ body.simple-nav .decorative { display: none; }
     } catch (e) { return false; }
   }
   async function say(id, full) {
+    if (soloOn() && !hintAsked) { lastLine = id; return; }
     lastLine = id;
     const long = LINES[id] || "", brief = SHORT[id];
     const more = $("#c-more"), moreText = $("#coach-more");
@@ -907,7 +947,11 @@ body.simple-nav .decorative { display: none; }
   const GP_STEPS = ["Account", "Security code", "Scam check", "Book", "Done"];
   function gpProgress(i) { return `<p class="progress">Step <b>${i + 1} of ${GP_STEPS.length}</b> · ${GP_STEPS[i]}</p>`; }
   function taskOf(sc) { return sc.startsWith("mail") ? "mail" : sc.startsWith("gp") ? "gp" : sc.startsWith("council") ? "council" : sc === "bank" ? "bank" : sc.startsWith("help") ? "help" : null; }
-  function slip(text) { S.stats.slips.push({ task: taskOf(S.screen), text }); }
+  function slip(text) {
+    const solo = soloOn();
+    S.stats.slips.push({ task: taskOf(S.screen), text: solo ? text + " (on their own)" : text });
+    if (solo) noteWrong();
+  }
   const MAIL_STEPS = ["New address", "Password", "Second lock", "Backup codes", "Locked out", "Back in"];
   function mailProgress(i) { return `<p class="progress">Step <b>${i + 1} of ${MAIL_STEPS.length}</b> · ${MAIL_STEPS[i]}</p>`; }
   const mailHead = `<div class="site-head"><div class="logo">PM</div><h2>Penny Mail<small>Free email for Practice Street</small></h2></div>`;
@@ -1048,7 +1092,8 @@ body.simple-nav .decorative { display: none; }
       f.addEventListener("input", () => { pw(); const v = valid(); ["name", "email", "phone"].forEach((k, i) => $("#f-" + k).closest(".field").classList.toggle("ok", [v.name, v.e, v.p][i])); hintSel = (v.name && v.e && v.p && v.pw) ? "#create-acc" : "#fill"; });
       $("#peek").onclick = () => { const i = $("#f-pass"); i.type = i.type === "password" ? "text" : "password"; $("#peek").textContent = i.type === "password" ? "Show" : "Hide"; };
       $("#fill").onclick = async () => {
-        const order = [["f-name", PRACTICE.name], ["f-email", PRACTICE.email], ["f-phone", PRACTICE.phone], ["f-pass", PRACTICE.password]];
+        const P = soloOn() ? { ...SOLO.gp.person, password: PRACTICE.password } : PRACTICE; helped();
+        const order = [["f-name", P.name], ["f-email", P.email], ["f-phone", P.phone], ["f-pass", P.password]];
         for (const [id, val] of order) { const el = $("#" + id); if (!el || !el.isConnected) return; el.value = ""; for (const ch of val) { if (!el.isConnected) return; el.value += ch; await new Promise(r => setTimeout(r, 18)); } }
         if (!f.isConnected) return;
         f.dispatchEvent(new Event("input")); hintSel = "#create-acc"; say("form_ready");
@@ -1060,7 +1105,7 @@ body.simple-nav .decorative { display: none; }
         if (!v.e) errs.push(["f-email", "Enter an email address with an @ sign, like name@example.test"]);
         if (!v.p) errs.push(["f-phone", "Enter a UK mobile number. It starts with 07 and has 11 numbers"]);
         if (!v.pw) errs.push(["f-pass", "Make a password that meets all 3 rules under the box"]);
-        if (errs.length) { showErrors(errs); return; }
+        if (errs.length) { noteWrong(); showErrors(errs); return; }
         S.user = { name: $("#f-name").value.trim(), email: $("#f-email").value.trim(), phone: $("#f-phone").value.trim(), password: "set" };
         S.badges.add("account"); go("gp_code");
       };
@@ -1092,13 +1137,19 @@ body.simple-nav .decorative { display: none; }
 
     gp_scam() {
       setUrl("riverside-gp.test", "/welcome"); hintSel = "#scam-q";
+      const SC = soloOn() ? SOLO.gp.scam : {
+        from: "PennyBank",
+        html: `<b>PennyBank</b><br>
+            <span>Your account has been LOCKED due to unusual activity. </span><button class="clue" data-c="urgent" type="button">You must act within 24 hours</button><span> or your money will be lost. </span><button class="clue" data-c="click" type="button">Log in now to unlock:</button> <button class="clue" data-c="link" type="button">http://penny-bank.secure-verify.co/login</button>`,
+        text: `Your account has been LOCKED. Act within 24 hours or your money will be lost. Log in now: http://penny-bank.secure-verify.co/login`,
+        clues: { urgent: "It rushes you. Real banks give you time.", link: "The web address isn't Penny Bank's real one.", click: "It asks you to log in from a text link." }
+      };
       site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("gp_code")}${gpProgress(2)}
         <div class="result good">✓ You're signed in to Riverside GP</div>
         <p class="mt-1">Wait a moment. Something is about to happen on your phone…</p>
         <div class="scam-card stack" id="scam-q">
           <h3 class="m-0">A new text has arrived. Is it real?</h3>
-          <div class="scam-sms" id="scam-sms"><b>PennyBank</b><br>
-            <span>Your account has been LOCKED due to unusual activity. </span><button class="clue" data-c="urgent" type="button">You must act within 24 hours</button><span> or your money will be lost. </span><button class="clue" data-c="click" type="button">Log in now to unlock:</button> <button class="clue" data-c="link" type="button">http://penny-bank.secure-verify.co/login</button></div>
+          <div class="scam-sms" id="scam-sms">${SC.html}</div>
           <div class="row" id="scam-btns"><button class="btn ghost" id="say-real" type="button">It's real</button><button class="ghost btn" id="say-scam" type="button">It's a scam</button></div>
           <div id="clue-zone" hidden>
             <p class="my-h"><b>Tap the 3 parts of the message that look wrong.</b> <span id="clue-count">0 of 3 found</span></p>
@@ -1106,11 +1157,12 @@ body.simple-nav .decorative { display: none; }
           </div>
         </div>
         <div class="mt-1" id="scam-next" hidden><button class="btn brand" id="to-book" type="button">Carry on booking</button></div></div>`;
-      const CL = { urgent: "It rushes you. Real banks give you time.", link: "The web address isn't Penny Bank's real one.", click: "It asks you to log in from a text link." };
+      const CL = SC.clues;
       const q = $("#scam-q"); q.hidden = true; hintSel = "#phone";
       say("code_ok");
-      later(() => { if (S.screen !== "gp_scam") return; q.hidden = false; hintSel = "#scam-q"; sms("PennyBank", `Your account has been LOCKED. Act within 24 hours or your money will be lost. Log in now: http://penny-bank.secure-verify.co/login`); say("scam_arrives"); }, 6500);
+      later(() => { if (S.screen !== "gp_scam") return; q.hidden = false; hintSel = "#scam-q"; sms(SC.from, SC.text); say("scam_arrives"); }, 6500);
       const answer = (right) => {
+        if (soloOn() && S.stats.solo.scam === null) S.stats.solo.scam = right;
         S.scamAnswered = true; $("#scam-btns").innerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Correct, it's a scam." : "It's actually a scam. That's OK, it's tricky!"}</div>`;
         $("#clue-zone").hidden = false; hintSel = ".clue:not(.found)"; say(right ? "scam_right" : "scam_wrong");
       };
@@ -1162,9 +1214,13 @@ body.simple-nav .decorative { display: none; }
       site.innerHTML = `<div class="gp svc-gov">${gpHead}${backLink("gp_slot")}${gpProgress(3)}
         <h3>Check your booking</h3>
         <div class="panel"><dl class="summary"><dt>Name</dt><dd>${esc(S.user.name)}</dd><dt>Reason</dt><dd>${esc(S.reason)}</dd><dt>When</dt><dd>${esc(S.day)} at ${esc(S.time)}</dd><dt>Who</dt><dd>Dr Okafor</dd><dt>Where</dt><dd>Riverside GP, 4 Mill Lane</dd></dl></div>
+        ${soloOn() ? `<div class="mt-2 result bad" id="solo-mismatch" tabindex="-1" hidden>This isn't quite the appointment on your task card. Check the reason, day and time. Use Change time, or Back to change the reason.</div>` : ""}
         <div class="mt-2 row"><button class="btn brand" id="confirm" type="button">Confirm booking</button><button class="btn ghost" id="change" type="button">Change time</button></div></div>`;
       $("#change").onclick = () => go("gp_slot");
-      $("#confirm").onclick = () => { S.ref = "RG-" + Math.floor(1000 + Math.random() * 9000); S.badges.add("booked"); S.gpDone = true; go("gp_done"); };
+      $("#confirm").onclick = () => {
+        const t = SOLO.gp.target;
+        if (soloOn() && (S.reason !== t.reason || S.day !== t.day || S.time !== t.time)) { noteWrong(); const m = $("#solo-mismatch"); m.hidden = false; m.focus(); return; }
+        S.ref = "RG-" + Math.floor(1000 + Math.random() * 9000); S.badges.add("booked"); S.gpDone = true; go("gp_done"); };
       say("book_confirm");
     },
 
@@ -1174,7 +1230,9 @@ body.simple-nav .decorative { display: none; }
         <div class="big result good">✓ Appointment booked</div>
         <div class="mt-1 panel"><dl class="summary"><dt>Reference</dt><dd>${S.ref}</dd><dt>When</dt><dd>${esc(S.day)} at ${esc(S.time)}</dd><dt>Who</dt><dd>Dr Okafor</dd></dl></div>
         <p class="mt-1">We've sent a text to confirm. To cancel, sign in and choose "My appointments".</p>
-        <button class="btn brand" id="to-badges" type="button">See my confidence badges</button></div>`;
+        ${soloResult("gp")}
+        <div class="row"><button class="btn brand" id="to-badges" type="button">See my confidence badges</button><button class="btn ghost" id="gp-solo" type="button">${soloOn() ? "Try again on your own" : "Try it on your own"}</button></div></div>`;
+      $("#gp-solo").onclick = () => startSolo("gp");
       later(() => sms("RiversideGP", `Booked: ${esc(S.day)} at ${esc(S.time)} with Dr Okafor. Ref ${S.ref}. Reply CANCEL to cancel.`), 700);
       $("#to-badges").onclick = () => go("badges");
       say("book_done");
@@ -1187,6 +1245,7 @@ body.simple-nav .decorative { display: none; }
         <h1 class="mb-h">Your confidence badges</h1>
         <p class="lead">You earned ${S.badges.size} of ${B.length}. Each one is a real skill you can use on real websites.</p>
         <div class="badges">${B.map(([k, m, t]) => `<div class="badge ${S.badges.has(k) ? "earned" : ""}"><div class="medal">${m}</div><b>${t}</b><small>${S.badges.has(k) ? "Earned" : "Not yet"}</small></div>`).join("")}</div>
+        ${soloOffer()}
         <h3>Ready to try it for real?</h3>
         <div class="real">
           <div class="panel"><h4>Protect your real email</h4><p class="mb-h">Most email providers have a security check page. Ask someone you trust to sit with you while you do yours.</p><a href="https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online" target="_blank" rel="noopener">NCSC: top tips for staying secure ↗</a></div>
@@ -1194,6 +1253,8 @@ body.simple-nav .decorative { display: none; }
         </div>
         <div class="mt-3 row"><button class="btn ghost" id="b-home" type="button">Back to the street</button><button class="btn helper" id="wipe" type="button">Finish and wipe my details</button></div>`;
       $("#b-home").onclick = () => go("hub");
+      $("#solo-mail")?.addEventListener("click", () => startSolo("mail"));
+      $("#solo-gp")?.addEventListener("click", () => startSolo("gp"));
       $("#wipe").onclick = () => { S = fresh(); clearPhone(); go("wiped"); };
       say("badges");
     },
@@ -1340,7 +1401,7 @@ body.simple-nav .decorative { display: none; }
 
     mail_recover() {
       setUrl("pennymail.test", "/account-recovery"); hintSel = "#rc-text"; S.mail.rcCode = null;
-      const last = PRACTICE.phone.replace(/\s/g, "").slice(-3);
+      const last = (S.mail.phone || PRACTICE.phone).replace(/\s/g, "").slice(-3);
       site.innerHTML = `<div class="mail">${mailHead}${mailProgress(4)}
         <h3>Let's get you back in</h3><p>Choose a way to prove it's you.</p>
         <div class="choices">
@@ -1359,10 +1420,11 @@ body.simple-nav .decorative { display: none; }
         $("#rc-zone").innerHTML = `<div class="panel"><span class="spinner" aria-hidden="true"></span> We've sent a code to your phone.</div>`; hintSel = "#phone";
         later(() => {
           if (S.screen !== "mail_recover") return;
-          sms("+44 7700 900999", `Hi this is Penny Mail Support 😊 we sent you a code by mistake. Please reply with the code so we can fix your account.`);
+          const fake = soloOn() ? SOLO.mail.scam : { from: "+44 7700 900999", text: `Hi this is Penny Mail Support 😊 we sent you a code by mistake. Please reply with the code so we can fix your account.` };
+          sms(fake.from, fake.text);
           $("#rc-zone").innerHTML = `<div class="scam-card stack"><h3 class="m-0">Another text arrived. What should you do?</h3><div class="row"><button class="btn ghost" id="sc-reply" type="button">Reply with the code</button><button class="ghost btn" id="sc-ignore" type="button">Ignore it, don't share</button></div></div>`;
           hintSel = "#sc-ignore"; say("mail_scam");
-          const after = right => { if (!right) slip("Would have sent the recovery code to a fake support text"); else S.badges.add("scam"); $("#rc-zone .row").outerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Right. Real support never asks for your code." : "That would let a scammer into your email. Never send the code to anyone."}</div>`; say(right ? "mail_scam_right" : "mail_scam_wrong"); later(() => { if (S.screen !== "mail_recover") return; codeForm("Type the real code from Penny Mail", v => v === S.mail.rcCode, () => go("mail_newpass")); hintSel = "#rc-code"; }, 1200); };
+          const after = right => { if (soloOn() && S.stats.solo.scam === null) S.stats.solo.scam = right; if (!right) slip("Would have sent the recovery code to a fake support text"); else S.badges.add("scam"); $("#rc-zone .row").outerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Right. Real support never asks for your code." : "That would let a scammer into your email. Never send the code to anyone."}</div>`; say(right ? "mail_scam_right" : "mail_scam_wrong"); later(() => { if (S.screen !== "mail_recover") return; codeForm("Type the real code from Penny Mail", v => v === S.mail.rcCode, () => go("mail_newpass")); hintSel = "#rc-code"; }, 1200); };
           $("#sc-reply").onclick = () => after(false); $("#sc-ignore").onclick = () => after(true);
         }, 3500);
       };
@@ -1384,8 +1446,8 @@ body.simple-nav .decorative { display: none; }
         </form></div>`;
       const np = $("#np"); const m = () => { const st = strength(np.value); $("#np-bar").style.width = (st.score / 3 * 100) + "%"; $("#np-bar").dataset.s = st.score; $("#np-label").textContent = st.label; if (st.score === 3) hintSel = "#np-go"; return st; };
       np.addEventListener("input", m);
-      $("#np-fill").onclick = async () => { np.value = ""; for (const ch of "LanternBiscuitMeadow") { if (!np.isConnected) return; np.value += ch; m(); await new Promise(r => setTimeout(r, 30)); } };
-      $("#npf").onsubmit = ev => { ev.preventDefault(); const st = m(); if (st.score < 3 || np.value === S.mail.pass) { toast(np.value === S.mail.pass ? "Use a different password to your old one." : "Make it stronger: three random words."); return; } S.mail.pass = np.value; vaultPopup(() => { S.badges.add("recovered"); S.mailDone = true; go("mail_done"); }, true); };
+      $("#np-fill").onclick = async () => { helped(); np.value = ""; for (const ch of "LanternBiscuitMeadow") { if (!np.isConnected) return; np.value += ch; m(); await new Promise(r => setTimeout(r, 30)); } };
+      $("#npf").onsubmit = ev => { ev.preventDefault(); const st = m(); if (st.score < 3 || np.value === S.mail.pass) { noteWrong(); toast(np.value === S.mail.pass ? "Use a different password to your old one." : "Make it stronger: three random words."); return; } S.mail.pass = np.value; vaultPopup(() => { S.badges.add("recovered"); S.mailDone = true; go("mail_done"); }, true); };
       say("mail_newpass");
     },
 
@@ -1393,8 +1455,9 @@ body.simple-nav .decorative { display: none; }
       setUrl("pennymail.test", "/inbox"); hintSel = "#md-badges";
       site.innerHTML = `<div class="mail">${mailHead}${mailProgress(5)}
         <div class="big result good">✓ You're back in your email</div>
-        <div class="mt-1 panel"><b>What you practised</b><ul class="mt-h m-0b"><li>A strong password made of three random words</li><li>Saving it in a password manager</li><li>${S.mail.second === "passkey" ? "A passkey with your fingerprint" : "Two-step verification by text"}</li><li>Writing down backup codes</li><li>Getting back in after forgetting your password</li><li>Ignoring a fake "support" text asking for your code</li></ul></div>
-        <div class="mt-1 row"><button class="btn brand" id="md-badges" type="button">See my confidence badges</button><button class="btn ghost" id="md-home" type="button">Back to the street</button></div></div>`;
+        ${soloOn() ? soloResult("mail") : `<div class="mt-1 panel"><b>What you practised</b><ul class="mt-h m-0b"><li>A strong password made of three random words</li><li>Saving it in a password manager</li><li>${S.mail.second === "passkey" ? "A passkey with your fingerprint" : "Two-step verification by text"}</li><li>Writing down backup codes</li><li>Getting back in after forgetting your password</li><li>Ignoring a fake "support" text asking for your code</li></ul></div>`}
+        <div class="mt-1 row"><button class="btn brand" id="md-badges" type="button">See my confidence badges</button><button class="btn ghost" id="md-solo" type="button">${soloOn() ? "Try again on your own" : "Try it on your own"}</button><button class="btn ghost" id="md-home" type="button">Back to the street</button></div></div>`;
+      $("#md-solo").onclick = () => startSolo("mail");
       $("#md-badges").onclick = () => go("badges");
       $("#md-home").onclick = () => go("hub");
       say("mail_done");
@@ -1611,6 +1674,165 @@ body.simple-nav .decorative { display: none; }
     if (!update) say("mail_vault");
   }
 
+  // ---------- Independent practice ("Try it on your own") ----------
+  // A similar task with different pretend details. Sam stays quiet; the learner can ask for hints.
+  // Tracked in memory only (S.stats.solo), so Back and Retry keep the counts and Wipe clears them.
+  const SOLO = {
+    gp: {
+      name: "Riverside GP", job: "book a GP appointment",
+      person: { name: "Alex Morgan", email: "alex.morgan@example.test", phone: "07700 900456" },
+      target: { reason: "A medication review", day: "Tuesday 1 December", time: "10:00" },
+      scam: {
+        from: "RiversideGP",
+        html: `<b>RiversideGP</b><br>
+            <span>Your repeat prescription is ON HOLD. </span><button class="clue" data-c="urgent" type="button">Reply within 12 hours</button><span> or it will be cancelled. </span><button class="clue" data-c="click" type="button">Pay the £2.50 release fee here:</button> <button class="clue" data-c="link" type="button">http://riverside-gp.prescription-pay.co</button>`,
+        text: "Your repeat prescription is ON HOLD. Reply within 12 hours or it will be cancelled. Pay the £2.50 release fee here: http://riverside-gp.prescription-pay.co",
+        clues: { urgent: "It rushes you. The surgery gives you time.", link: "That isn't the surgery's real web address.", click: "It asks you to pay a fee from a text link." }
+      }
+    },
+    mail: {
+      name: "Penny Mail", job: "get back into your email",
+      user: "alex.morgan", phone: "07700 900456", oldPass: "OrchardPencilRiver",
+      scam: { from: "Penny Mail Team", text: "Penny Mail Security ⚠ Someone tried to sign in to your account. To block them, reply now with the 6-digit code we just sent you." }
+    }
+  };
+  // Hints that fit the different details (the recorded lines mention the coached version)
+  const SOLO_HINT = {
+    form_intro: "Fill in the form with the details on your task card. The yellow button can fill them in for you.",
+    scam_arrives: "A new text has arrived. Read it carefully. Is it real, or a scam?",
+    clue_urgent: "Keep going. Tap the other parts of the message that look wrong.",
+    clue_click: "Keep going. Tap the other parts of the message that look wrong.",
+    clue_link: "Keep going. Tap the other parts of the message that look wrong.",
+    book_reason: "Choose the reason on your task card, then press Continue.",
+    book_slot: "Pick the day and time on your task card, then press Continue.",
+    mail_scam_right: "Now type the real code from Penny Mail's text into the box.",
+    mail_scam_wrong: "Now type the real code from Penny Mail's text into the box."
+  };
+  let hintAsked = false;
+  function soloOn() { const r = S.stats.solo; return !!r && taskOf(S.screen) === r.task; }
+  function noteWrong() { const r = soloOn() && S.stats.solo; if (r && !r.done) { r.wrong++; syncSoloCount(); } }
+  function helped() { const r = soloOn() && S.stats.solo; if (r && !r.done) { r.hints++; syncSoloCount(); } }
+  function startSolo(task) {
+    audioUnlocked = true; closeSheet(); stopVoice(); clearPhone();
+    if (S.stats.solo) endSolo();
+    // keep the details from the practice with Sam, and put them back afterwards
+    const saved = structuredClone({ user: S.user, mail: S.mail, reason: S.reason, day: S.day, time: S.time, ref: S.ref, code: S.code });
+    S.stats.solo = { task, started: null, hints: 0, wrong: 0, scam: null, done: false, saved };
+    if (task === "gp") { S.user = {}; S.reason = ""; S.day = ""; S.time = ""; S.ref = ""; }
+    else {
+      const M = SOLO.mail;
+      S.mail = { user: M.user, addr: M.user + "@pennymail.test", pass: M.oldPass, phone: M.phone, secured: true, second: "passkey",
+        backup: Array.from({ length: 6 }, () => String(Math.floor(1000 + Math.random() * 9000)) + " " + String(Math.floor(1000 + Math.random() * 9000))) };
+    }
+    stepHistory = []; S.screen = task + "_solo"; render(); focusStep();
+  }
+  function endSolo() {
+    const r = S.stats.solo; if (!r) return;
+    Object.assign(S, structuredClone(r.saved));
+    S.stats.solo = null;
+  }
+  function soloLevel(hints, wrong) {
+    const n = hints + wrong;
+    if (n === 0) return ["own", "On your own", "You're ready to try this on a real account, with someone you trust nearby."];
+    if (n <= 3) return ["little", "A little help", "Nearly there. Try it once more on your own when you're ready."];
+    return ["more", "Needs more practice", "That's fine. Do it once more with Sam, then try on your own again."];
+  }
+  function soloTime(ms) {
+    const s = Math.max(1, Math.round(ms / 1000)), m = Math.floor(s / 60);
+    return m ? `${m} min ${s % 60} sec` : `${s} seconds`;
+  }
+  const scamWord = v => v === null ? "Didn't come up" : v ? "Yes" : "Not this time";
+  // ends the run (once) and returns the calm result for the finish page
+  function soloResult(task) {
+    const r = S.stats.solo;
+    if (!r || r.task !== task) return "";
+    if (!r.done) {
+      r.done = true;
+      const [key, level, advice] = soloLevel(r.hints, r.wrong);
+      r.result = { task, hints: r.hints, wrong: r.wrong, scam: r.scam, ms: Date.now() - (r.started || Date.now()), key, level, advice };
+      S.stats.soloResults.push(r.result);
+    }
+    const x = r.result;
+    const title = x.hints === 0 ? "You did it on your own!" : `You did it with ${x.hints} hint${x.hints === 1 ? "" : "s"}`;
+    return `<section class="solo-result mt-2" aria-labelledby="solo-title">
+      <p class="eyebrow">Independent practice</p>
+      <h3 id="solo-title">${title}</h3>
+      <p class="solo-level solo-${x.key}">${icon(x.key === "own" ? "check" : x.key === "little" ? "bulb" : "repeat")}<span>Confidence level: <b>${x.level}</b></span></p>
+      <dl class="summary"><dt>Time taken</dt><dd>${soloTime(x.ms)}</dd><dt>Hints used</dt><dd>${x.hints}</dd><dt>Tries that needed another go</dt><dd>${x.wrong}</dd><dt>Scam spotted</dt><dd>${scamWord(x.scam)}</dd></dl>
+      <p class="mt-1 m-0b">${x.advice}</p>
+    </section>`;
+  }
+  function soloCard(task) {
+    if (task === "gp") {
+      const p = SOLO.gp.person, t = SOLO.gp.target;
+      return `<dl class="summary"><dt>Name</dt><dd>${p.name}</dd><dt>Email</dt><dd>${p.email}</dd><dt>Mobile</dt><dd>${p.phone}</dd><dt>Password</dt><dd>Make your own</dd><dt>Book</dt><dd>${t.reason}, ${t.day} at ${t.time}</dd></dl>`;
+    }
+    return `<dl class="summary"><dt>Email</dt><dd>${SOLO.mail.user}@pennymail.test</dd><dt>Problem</dt><dd>You've forgotten your password</dd><dt>Your phone</dt><dd>Ends ${SOLO.mail.phone.slice(-3)}</dd></dl>`;
+  }
+  // the short brief before a run: one task card and a Start button
+  function soloBrief(task) {
+    const T = SOLO[task];
+    setUrl("practice-street.test", "/on-your-own"); hintSel = "#solo-start";
+    site.innerHTML = `<div class="solo-brief">
+      <p class="eyebrow">Independent practice</p>
+      <h1 class="mb-h">Try it on your own</h1>
+      <p class="lead">${T.name}: ${T.job}. This time Sam will stay quiet. If you get stuck, press <b>I need a hint</b>. That's fine to do.</p>
+      <div class="solo-card"><h3>Your task card</h3>${soloCard(task)}</div>
+      <p>We'll count hints, time and any tries that need another go. It stays on this page only, and is wiped when you finish.</p>
+      <button class="btn brand" id="solo-start" type="button">Start</button></div>`;
+    $("#solo-start").onclick = () => { S.stats.solo.started = Date.now(); go(task === "gp" ? "gp_home" : "mail_later"); };
+  }
+  screens.gp_solo = () => soloBrief("gp");
+  screens.mail_solo = () => soloBrief("mail");
+  function soloOffer() {
+    if (!S.mailDone && !S.gpDone) return "";
+    return `<div class="solo-offer"><h3>Try it on your own</h3><p>Do a similar task again without Sam's help, to see how much you can do by yourself.</p>
+      <div class="row">${S.mailDone ? `<button class="btn ghost" id="solo-mail" type="button">Penny Mail on your own</button>` : ""}${S.gpDone ? `<button class="btn ghost" id="solo-gp" type="button">Riverside GP on your own</button>` : ""}</div></div>`;
+  }
+  function soloSummary() {
+    const R = S.stats.soloResults;
+    if (!R.length) return `<h3 class="sub">Trying it on your own</h3><p>Not tried yet. After a task with Sam, use "Try it on your own" to see how much the learner can do alone.</p>`;
+    return `<h3 class="sub">Trying it on your own</h3>
+      <div class="table-wrap"><table class="htable solo-table"><thead><tr><th>Task</th><th>Level</th><th>Hints</th><th>Tries again</th><th>Scam spotted</th><th>Time</th></tr></thead><tbody>
+      ${R.map(x => `<tr><td>${SOLO[x.task].name}<small>With Sam: "Show me where" ${S.stats.hints[x.task] || 0}×</small></td><td>${x.level}</td><td>${x.hints}</td><td>${x.wrong}</td><td>${scamWord(x.scam)}</td><td>${soloTime(x.ms)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  function openSoloMenu() {
+    sheet("Try it on your own", `<p>Do a task again with different pretend details. Sam stays quiet unless you ask for a hint. It works best after you've done the task with Sam.</p>
+      <div class="menu-list">
+        <button class="menu-item" id="mn-solo-mail" type="button"><span>Penny Mail<small>Get back into your email</small></span><span class="val">${S.mailDone ? "✓ Done with Sam" : "→"}</span></button>
+        <button class="menu-item" id="mn-solo-gp" type="button"><span>Riverside GP<small>Book a GP appointment</small></span><span class="val">${S.gpDone ? "✓ Done with Sam" : "→"}</span></button>
+      </div>`);
+    $("#mn-solo-mail").onclick = () => startSolo("mail");
+    $("#mn-solo-gp").onclick = () => startSolo("gp");
+  }
+  // side panel: task card and the hint button instead of Sam
+  function syncSoloCount() { const r = S.stats.solo, c = $("#solo-count"); if (c) c.textContent = r && r.started ? `Hints used: ${r.hints}` : ""; }
+  function syncSoloPanel() {
+    const r = soloOn() ? S.stats.solo : null;
+    $("#coach").hidden = !!r; $("#solo-coach").hidden = !r;
+    if (!r) return;
+    $("#solo-status").textContent = r.done ? "Finished. Your result is on the page." : !r.started ? "Read your task card, then press Start." : "Sam is staying quiet. If you're stuck, ask for a hint. That's fine to do.";
+    $("#solo-task").innerHTML = `<b>Your task card</b>${soloCard(r.task)}`;
+    $("#solo-hint").hidden = !r.started || r.done;
+    $("#solo-hint-text").textContent = "";
+    syncSoloCount();
+  }
+  $("#solo-hint").onclick = () => {
+    audioUnlocked = true;
+    if (!soloOn()) return;
+    helped();
+    const special = SOLO_HINT[lastLine];
+    const text = special || SHORT[lastLine] || LINES[lastLine] || "Look for the main button on the page.";
+    $("#solo-hint-text").textContent = text;
+    // point at the next thing to press, like "Show me where"
+    const el = hintSel && $(hintSel);
+    if (el) { el.classList.remove("hint-target"); void el.offsetWidth; el.classList.add("hint-target"); el.scrollIntoView({ behavior: "smooth", block: "center" }); later(() => el.classList.remove("hint-target"), 3200); }
+    if (!voiceOn) return;
+    if (special || !LINES[lastLine]) { stopVoice(); browserSpeak(text); return; }
+    hintAsked = true; say(lastLine); hintAsked = false;
+  };
+
   // ---------- Privacy panel and helper view ----------
   const IDLE_MIN = 15; let lastActive = Date.now();
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { lastActive = Date.now(); }, true));
@@ -1662,6 +1884,7 @@ body.simple-nav .decorative { display: none; }
       <div class="table-wrap"><table class="htable"><thead><tr><th>Task</th><th>Status</th><th>Hints</th></tr></thead><tbody>
       ${T.map(([k, n, d]) => `<tr><td>${n}</td><td>${d ? `<span class="chip done">Finished</span>` : (cur === k ? `<span class="chip go">In progress</span>` : `<span class="chip">Not started</span>`)}</td><td>${S.stats.hints[k] || 0}</td></tr>`).join("")}
       </tbody></table></div>
+      ${soloSummary()}
       <h3 class="sub">Worth talking about</h3>
       ${S.stats.slips.length ? `<ul>${S.stats.slips.map(x => `<li>${esc(x.text)}</li>`).join("")}</ul>` : `<p>No slips so far. Ask what felt easy and what felt confusing.</p>`}
       <p><b>Suggested next:</b> ${next}</p>`);
@@ -1672,6 +1895,7 @@ body.simple-nav .decorative { display: none; }
     sheet("Settings and help", `<div class="menu-list">
       <button class="menu-item" id="mn-a11y" type="button"><span>Text size and contrast<small>Bigger words, high contrast, simple navigation</small></span><span class="val">→</span></button>
       <button class="menu-item" id="mn-voice" type="button"><span>Sam's voice<small>Hear the steps read out</small></span><span class="val">${voiceOn ? "On" : "Off"}</span></button>
+      <button class="menu-item" id="mn-solo" type="button"><span>Try it on your own<small>Do a task again without Sam's help</small></span><span class="val">→</span></button>
       <button class="menu-item" id="mn-how" type="button"><span>How Practice Street works<small>Sam, the pretend phone, and getting help</small></span><span class="val">→</span></button>
       <button class="menu-item" id="mn-helper" type="button"><span>Helper view<small>For a family member, tutor or volunteer</small></span><span class="val">→</span></button>
       <button class="menu-item" id="mn-badges" type="button"><span>My badges<small>What you've practised so far</small></span><span class="val">${S.badges.size}</span></button>
@@ -1682,10 +1906,12 @@ body.simple-nav .decorative { display: none; }
       <li><b>Sam guides you.</b> Read or listen to each step. Press Repeat to hear it again, or Tell me more for extra detail.</li>
       <li><b>Stuck?</b> Press Show me where and Sam will highlight what to press next.</li>
       <li><b>Made a mistake?</b> Use Back, or Retry this step. Earlier steps are kept.</li>
+      <li><b>Try it on your own.</b> When you've done a task with Sam, try a similar one by yourself. Sam stays quiet unless you ask for a hint.</li>
       <li><b>Your privacy.</b> Nothing is saved. Press Your privacy at the top to see this, or wipe everything.</li>
     </ul>`);
     $("#mn-voice").onclick = () => { toggleVoice(); $("#mn-voice .val").textContent = voiceOn ? "On" : "Off"; };
     $("#mn-helper").onclick = openHelper;
+    $("#mn-solo").onclick = openSoloMenu;
     $("#mn-badges").onclick = () => { closeSheet(); go("badges"); };
   }
   $("#t-menu").onclick = openMenu;
@@ -1710,7 +1936,9 @@ body.simple-nav .decorative { display: none; }
     wand: '<path d="M4 20L16 8"/><path d="M15 3v3M19 7h3M18 3.5l-1.5 1.5M20.5 10l-1.5-1.5"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
-    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>'
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+    person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z"/>'
   };
   const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name]}</svg>`;
   const ICON_BY_ID = {
@@ -1719,7 +1947,8 @@ body.simple-nav .decorative { display: none; }
     "fill": "wand", "pfill": "wand", "m-fill": "wand", "np-fill": "wand", "peek": "eye", "m-peek": "eye",
     "b-home": "home", "md-home": "home", "hp-home": "home", "step-back": "back", "step-retry": "repeat",
     "see-badges": "award", "to-badges": "award", "md-badges": "award", "co-badges": "award", "hp-badges": "award", "bk-badges": "award",
-    "v-save": "lock", "m-check": "shield"
+    "v-save": "lock", "m-check": "shield",
+    "solo-hint": "bulb", "gp-solo": "person", "md-solo": "person", "solo-gp": "person", "solo-mail": "person"
   };
   function iconFor(b) {
     if (b.id === "c-voice") return b.getAttribute("aria-pressed") === "false" ? "mute" : "sound";
@@ -1759,11 +1988,13 @@ body.simple-nav .decorative { display: none; }
     $("#toast").hidden = true;
     // Old phone actions must not remain usable after moving to another step.
     $("#phone-screen").querySelectorAll("button").forEach(el => { el.disabled = true; });
+    if (S.stats.solo && taskOf(S.screen) !== S.stats.solo.task) endSolo();
     if (!taskOf(S.screen)) { stepHistory = []; clearPhone(); }
     if (S.screen === "gp_scam") { S.scamAnswered = false; S.clues = new Set(); }
     stepStart = structuredClone(S);
     (screens[S.screen] || screens.hub)();
     addStepControls();
+    syncSoloPanel();
   }
   render();
   if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};

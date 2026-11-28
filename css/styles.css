@@ -512,3 +512,34 @@ body.simple-nav .decorative { display: none; }
 #a11y-panel input[type="checkbox"] { width: 1.3rem; height: 1.3rem; order: 2; }
 #a11y-done { background: var(--accent) !important; color: var(--accent-ink) !important; border-color: var(--accent) !important; margin-left: .5rem; }
 @media (max-width: 600px) { .tools { width: 100%; } .tools .tool { flex: 1; justify-content: center; } }
+
+/* ---------- 24. Independent practice ("Try it on your own") ----------
+   Same calm look: neutral surfaces, one filled button, words beside icons, no colour-only meaning. */
+.coach[hidden], .solo-coach[hidden], .solo-coach [hidden] { display: none; }
+/* side panel shown instead of Sam while trying on your own */
+.solo-coach { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.solo-coach-title { margin: 0; font-weight: 700; color: var(--muted); font-size: .9rem; }
+.solo-status { margin: 0; font-size: 1rem; }
+.solo-task { background: var(--bg); border-radius: .6rem; padding: .7rem .8rem; font-size: .92rem; }
+.solo-task dl.summary { margin-top: .4rem; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.solo-task dl.summary dd { margin-bottom: .45rem; overflow-wrap: break-word; }
+.solo-coach .btn { align-self: flex-start; }
+.solo-hint-text { margin: 0; padding: .7rem .8rem; border-left: 4px solid var(--focus); background: var(--accent-soft); border-radius: .4rem; }
+.solo-hint-text:empty, .solo-count:empty { display: none; }
+.solo-count { margin: 0; color: var(--muted); font-size: .9rem; }
+/* brief before a run */
+.solo-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin: 1.25rem 0; max-width: 34rem; }
+.solo-card h3 { font-size: 1.15rem; }
+/* offer on the badges page */
+.solo-offer { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 2rem; }
+/* result at the end of a run */
+.solo-result { border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 1.5rem; }
+.solo-result h3 { margin-bottom: .5rem; }
+.solo-level { display: flex; align-items: center; gap: .5rem; margin: 0 0 1rem; font-size: 1.1rem; }
+.solo-level .ico { width: 1.4em; height: 1.4em; }
+.solo-own .ico { color: var(--good); }
+.solo-little .ico, .solo-more .ico { color: var(--accent); }
+/* helper view table: small note under the task name */
+.solo-table td small { display: block; color: var(--muted); font-size: .82rem; }
+/* inside the GP pages, keep the result square like the rest of the service */
+.svc-gov .solo-result { border-radius: 0; border-color: var(--line); border-left-color: var(--ink); }
