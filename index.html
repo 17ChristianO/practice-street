@@ -229,6 +229,12 @@
     stats: { started: Date.now(), hints: {}, slips: [], visited: new Set() }
   });
   let S = fresh();
+  let stepHistory = [], stepStart = null, screenVersion = 0;
+  // Screen callbacks must not update a screen the learner has left or retried.
+  function later(fn, delay) {
+    const version = screenVersion;
+    return setTimeout(() => { if (version === screenVersion) fn(); }, delay);
+  }
   const PRACTICE = { name: "Pat Taylor", email: "pat.taylor@example.test", phone: "07700 900123", password: "TeapotBicycleCloud" };
 
   // ---------- Voice: ElevenLabs clips if present, browser voice otherwise ----------
@@ -250,13 +256,14 @@
     $("#coach").classList.add("talking");
     speechSynthesis.speak(u);
   }
-  async function playClip(id) {
+  async function playClip(id, version, lineId = id) {
     if (!manifest || !manifest.lines || !manifest.lines.includes(id)) return false;
     try {
       if (!clipCache[id]) {
         const r = await fetch(`audio/${id}.mp3`); if (!r.ok) return false;
         clipCache[id] = URL.createObjectURL(await r.blob());
       }
+      if (version !== screenVersion || !voiceOn || lastLine !== lineId) return true;
       const a = new Audio(clipCache[id]); current = a;
       a.onended = () => $("#coach").classList.remove("talking");
       $("#coach").classList.add("talking");
@@ -273,10 +280,11 @@
     more.textContent = "Tell me more"; more.hidden = !brief || !!full; more.setAttribute("aria-expanded", "false");
     moreText.hidden = true; moreText.textContent = long;
     if (!voiceOn || !audioUnlocked) return;
+    const version = screenVersion;
     const clip = !full && brief ? "s_" + id : id;
-    let ok = await playClip(clip);
-    if (!ok && clip !== id && lastLine === id) ok = await playClip(id);
-    if (!ok && lastLine === id) browserSpeak(full || !brief ? long : brief);
+    let ok = await playClip(clip, version, id);
+    if (!ok && clip !== id && voiceOn && version === screenVersion && lastLine === id) ok = await playClip(id, version, id);
+    if (!ok && voiceOn && version === screenVersion && lastLine === id) browserSpeak(full || !brief ? long : brief);
   }
   $("#c-more").onclick = () => {
     audioUnlocked = true;
@@ -302,7 +310,7 @@
     if (!el) { toast("Read what Sam says above, then follow along."); return; }
     el.classList.remove("hint-target"); void el.offsetWidth; el.classList.add("hint-target");
     el.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(() => el.classList.remove("hint-target"), 3200);
+    later(() => el.classList.remove("hint-target"), 3200);
   };
 
   // ---------- Phone ----------
@@ -319,11 +327,70 @@
   }
   function clearPhone() { $("#phone-wrap").hidden = true; $("#phone-screen").innerHTML = `<div class="phone-empty" id="phone-empty">Your pretend phone.<br>Text messages will appear here.</div>`; clockMin = 30; $("#clock").textContent = "10:30"; }
 
-  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600); }
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = later(() => t.hidden = true, 2600); }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // ---------- Router ----------
-  function go(screen) { S.screen = screen; render(); site.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function captureStep() {
+    return {
+      state: structuredClone(S),
+      start: structuredClone(stepStart),
+      fields: [...site.querySelectorAll("input[id]")].map(el => ({
+        id: el.id, value: el.value, checked: el.checked
+      }))
+    };
+  }
+  function go(screen, previous = captureStep()) {
+    if (!taskOf(screen) || !taskOf(S.screen) || taskOf(screen) !== taskOf(S.screen)) {
+      stepHistory = [];
+    } else {
+      stepHistory.push(previous);
+    }
+    S.screen = screen;
+    render();
+    focusStep();
+  }
+  function focusStep() {
+    site.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function restoreStep(saved, retry = false) {
+    const stats = S.stats;
+    // Quizzes restart before the answer, so retrying cannot inflate a score.
+    const restartQuiz = saved.state.screen === "bank" || saved.state.screen === "gp_scam" || saved.state.screen === "help";
+    S = structuredClone(retry || restartQuiz ? saved.start : saved.state);
+    S.stats = stats;
+    clearPhone();
+    render();
+    if (!retry && !restartQuiz) {
+      for (const field of saved.fields) {
+        const el = document.getElementById(field.id);
+        if (!el || !site.contains(el)) continue;
+        el.value = field.value;
+        el.checked = field.checked;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        if (el.id === "m-user" || el.type === "checkbox") el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+    focusStep();
+  }
+  function addStepControls() {
+    document.getElementById("step-controls")?.remove();
+    if (!taskOf(S.screen)) return;
+    const nav = document.createElement("nav");
+    nav.id = "step-controls";
+    nav.className = "step-controls";
+    nav.setAttribute("aria-label", "Practice navigation");
+    nav.innerHTML = `<button class="btn ghost" id="step-back" type="button">${stepHistory.length ? "Back" : "Back to the street"}</button>
+      <button class="btn ghost" id="step-retry" type="button" aria-describedby="retry-help">Retry this step</button>
+      <p id="retry-help">Retry starts this step again. Earlier steps are kept.</p>`;
+    site.before(nav);
+    nav.querySelector("#step-back").onclick = () => {
+      if (stepHistory.length) restoreStep(stepHistory.pop());
+      else go("hub");
+    };
+    nav.querySelector("#step-retry").onclick = () => restoreStep(captureStep(), true);
+  }
   $("#t-home").onclick = () => { audioUnlocked = true; go("hub"); };
 
   function setUrl(host, path = "") { $("#url-text").innerHTML = `https://<b>${host}</b>${path}`; }
@@ -349,7 +416,7 @@
   const gpHead = `<div class="site-head"><div class="logo">RG</div><h2>Riverside GP<small>Riverside Medical Practice · Practice Street</small></h2></div>`;
 
   // ---------- Public-service look (GP and Council): back link and error summary ----------
-  const backLink = to => `<button class="svc-back" type="button" data-back="${to}">Back</button>`;
+  const backLink = () => ""; // Back is provided by the shared practice navigation.
   const errBox = `<div class="svc-error-summary" id="err-sum" tabindex="-1" aria-labelledby="err-title" hidden></div>`;
   // show the "There is a problem" box and a red message by each wrong field
   // list is [[inputId, message], ...]; an empty list clears everything
@@ -472,7 +539,8 @@
       $("#peek").onclick = () => { const i = $("#f-pass"); i.type = i.type === "password" ? "text" : "password"; $("#peek").textContent = i.type === "password" ? "Show" : "Hide"; };
       $("#fill").onclick = async () => {
         const order = [["f-name", PRACTICE.name], ["f-email", PRACTICE.email], ["f-phone", PRACTICE.phone], ["f-pass", PRACTICE.password]];
-        for (const [id, val] of order) { const el = $("#" + id); el.value = ""; for (const ch of val) { el.value += ch; await new Promise(r => setTimeout(r, 18)); } }
+        for (const [id, val] of order) { const el = $("#" + id); if (!el || !el.isConnected) return; el.value = ""; for (const ch of val) { if (!el.isConnected) return; el.value += ch; await new Promise(r => setTimeout(r, 18)); } }
+        if (!f.isConnected) return;
         f.dispatchEvent(new Event("input")); hintSel = "#create-acc"; say("form_ready");
       };
       f.onsubmit = (ev) => {
@@ -501,7 +569,7 @@
           <div class="row"><button class="btn brand" type="submit" id="code-go">Continue</button><button class="btn ghost" type="button" id="resend">Send a new code</button></div>
         </form></div>`;
       const send = () => sms("RiversideGP", `Your Riverside GP code is<br><span class="code">${S.code}</span><br>Never share this code. We will never ask for it.`);
-      setTimeout(send, 900);
+      later(send, 900);
       $("#resend").onclick = () => { S.code = String(Math.floor(100000 + Math.random() * 900000)); send(); toast("New code sent to your phone"); };
       $("#code").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); hintSel = e.target.value.length === 6 ? "#code-go" : "#phone"; });
       $("#cf").onsubmit = (ev) => {
@@ -531,7 +599,7 @@
       const CL = { urgent: "It rushes you. Real banks give you time.", link: "The web address isn't Penny Bank's real one.", click: "It asks you to log in from a text link." };
       const q = $("#scam-q"); q.hidden = true; hintSel = "#phone";
       say("code_ok");
-      setTimeout(() => { if (S.screen !== "gp_scam") return; q.hidden = false; hintSel = "#scam-q"; sms("PennyBank", `Your account has been LOCKED. Act within 24 hours or your money will be lost. Log in now: http://penny-bank.secure-verify.co/login`); say("scam_arrives"); }, 6500);
+      later(() => { if (S.screen !== "gp_scam") return; q.hidden = false; hintSel = "#scam-q"; sms("PennyBank", `Your account has been LOCKED. Act within 24 hours or your money will be lost. Log in now: http://penny-bank.secure-verify.co/login`); say("scam_arrives"); }, 6500);
       const answer = (right) => {
         S.scamAnswered = true; $("#scam-btns").innerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Correct, it's a scam." : "It's actually a scam. That's OK, it's tricky!"}</div>`;
         $("#clue-zone").hidden = false; hintSel = ".clue:not(.found)"; say(right ? "scam_right" : "scam_wrong");
@@ -597,7 +665,7 @@
         <div class="mt-1 panel"><dl class="summary"><dt>Reference</dt><dd>${S.ref}</dd><dt>When</dt><dd>${esc(S.day)} at ${esc(S.time)}</dd><dt>Who</dt><dd>Dr Okafor</dd></dl></div>
         <p class="mt-1">We've sent a text to confirm. To cancel, sign in and choose "My appointments".</p>
         <button class="btn brand" id="to-badges" type="button">See my confidence badges</button></div>`;
-      setTimeout(() => sms("RiversideGP", `Booked: ${esc(S.day)} at ${esc(S.time)} with Dr Okafor. Ref ${S.ref}. Reply CANCEL to cancel.`), 700);
+      later(() => sms("RiversideGP", `Booked: ${esc(S.day)} at ${esc(S.time)} with Dr Okafor. Ref ${S.ref}. Reply CANCEL to cancel.`), 700);
       $("#to-badges").onclick = () => go("badges");
       say("book_done");
     },
@@ -662,7 +730,7 @@
       const meter = () => { const st = strength(pw.value); $("#meter-bar").style.width = (st.score / 3 * 100) + "%"; $("#meter-bar").dataset.s = st.score; $("#meter-label").textContent = st.label; if (st.score === 3) hintSel = "#m-next"; return st; };
       pw.addEventListener("input", meter);
       $("#m-peek").onclick = () => { pw.type = pw.type === "password" ? "text" : "password"; $("#m-peek").textContent = pw.type === "password" ? "Show" : "Hide"; };
-      $("#m-fill").onclick = async () => { pw.type = "text"; $("#m-peek").textContent = "Hide"; pw.value = ""; for (const ch of "PuddleOrangeKettle") { pw.value += ch; meter(); await new Promise(r => setTimeout(r, 30)); } };
+      $("#m-fill").onclick = async () => { pw.type = "text"; $("#m-peek").textContent = "Hide"; pw.value = ""; for (const ch of "PuddleOrangeKettle") { if (!pw.isConnected) return; pw.value += ch; meter(); await new Promise(r => setTimeout(r, 30)); } };
       $("#mf").onsubmit = ev => {
         ev.preventDefault();
         if (!/^[a-z0-9.]{4,}$/i.test(u.value)) { $("#u-err").hidden = false; return; }
@@ -779,12 +847,12 @@
         S.mail.rcCode = newCode();
         sms("PennyMail", `Your Penny Mail recovery code is <span class="code">${S.mail.rcCode}</span>. Never share it. Penny Mail will never ask for it.`);
         $("#rc-zone").innerHTML = `<div class="panel"><span class="spinner" aria-hidden="true"></span> We've sent a code to your phone.</div>`; hintSel = "#phone";
-        setTimeout(() => {
+        later(() => {
           if (S.screen !== "mail_recover") return;
           sms("+44 7700 900999", `Hi this is Penny Mail Support 😊 we sent you a code by mistake. Please reply with the code so we can fix your account.`);
           $("#rc-zone").innerHTML = `<div class="scam-card stack"><h3 class="m-0">Another text arrived. What should you do?</h3><div class="row"><button class="btn ghost" id="sc-reply" type="button">Reply with the code</button><button class="ghost btn" id="sc-ignore" type="button">Ignore it, don't share</button></div></div>`;
           hintSel = "#sc-ignore"; say("mail_scam");
-          const after = right => { if (!right) slip("Would have sent the recovery code to a fake support text"); else S.badges.add("scam"); $("#rc-zone .row").outerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Right. Real support never asks for your code." : "That would let a scammer into your email. Never send the code to anyone."}</div>`; say(right ? "mail_scam_right" : "mail_scam_wrong"); setTimeout(() => { if (S.screen !== "mail_recover") return; codeForm("Type the real code from Penny Mail", v => v === S.mail.rcCode, () => go("mail_newpass")); hintSel = "#rc-code"; }, 1200); };
+          const after = right => { if (!right) slip("Would have sent the recovery code to a fake support text"); else S.badges.add("scam"); $("#rc-zone .row").outerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Right. Real support never asks for your code." : "That would let a scammer into your email. Never send the code to anyone."}</div>`; say(right ? "mail_scam_right" : "mail_scam_wrong"); later(() => { if (S.screen !== "mail_recover") return; codeForm("Type the real code from Penny Mail", v => v === S.mail.rcCode, () => go("mail_newpass")); hintSel = "#rc-code"; }, 1200); };
           $("#sc-reply").onclick = () => after(false); $("#sc-ignore").onclick = () => after(true);
         }, 3500);
       };
@@ -806,7 +874,7 @@
         </form></div>`;
       const np = $("#np"); const m = () => { const st = strength(np.value); $("#np-bar").style.width = (st.score / 3 * 100) + "%"; $("#np-bar").dataset.s = st.score; $("#np-label").textContent = st.label; if (st.score === 3) hintSel = "#np-go"; return st; };
       np.addEventListener("input", m);
-      $("#np-fill").onclick = async () => { np.value = ""; for (const ch of "LanternBiscuitMeadow") { np.value += ch; m(); await new Promise(r => setTimeout(r, 30)); } };
+      $("#np-fill").onclick = async () => { np.value = ""; for (const ch of "LanternBiscuitMeadow") { if (!np.isConnected) return; np.value += ch; m(); await new Promise(r => setTimeout(r, 30)); } };
       $("#npf").onsubmit = ev => { ev.preventDefault(); const st = m(); if (st.score < 3 || np.value === S.mail.pass) { toast(np.value === S.mail.pass ? "Use a different password to your old one." : "Make it stronger: three random words."); return; } S.mail.pass = np.value; vaultPopup(() => { S.badges.add("recovered"); S.mailDone = true; go("mail_done"); }, true); };
       say("mail_newpass");
     },
@@ -887,10 +955,11 @@
             <button class="btn brand" id="c-go" type="submit">Pay ${amt}</button>
           </form>
         </div></div>`;
-      setTimeout(() => { if (S.screen === "council_card" && hintSel === "#url") hintSel = "#pfill"; }, 4000);
+      later(() => { if (S.screen === "council_card" && hintSel === "#url") hintSel = "#pfill"; }, 4000);
       $("#c-cvv").addEventListener("focus", () => { if (lastLine !== "council_cvv") say("council_cvv"); });
       $("#pfill").onclick = async () => {
-        for (const [id, val] of [["c-num", "4000 0012 3456 7899"], ["c-exp", "08/29"], ["c-cvv", "314"]]) { const el = $("#" + id); el.value = ""; for (const ch of val) { el.value += ch; await new Promise(r => setTimeout(r, 22)); } }
+        for (const [id, val] of [["c-num", "4000 0012 3456 7899"], ["c-exp", "08/29"], ["c-cvv", "314"]]) { const el = $("#" + id); if (!el || !el.isConnected) return; el.value = ""; for (const ch of val) { if (!el.isConnected) return; el.value += ch; await new Promise(r => setTimeout(r, 22)); } }
+        if (!$("#pf")) return;
         hintSel = "#c-go";
       };
       $("#pf").onsubmit = ev => {
@@ -913,7 +982,7 @@
         <div class="panel"><span class="spinner" aria-hidden="true"></span> Please don't close this page.</div></div>`;
       const box = sms("Penny Bank app", `<b>Is this you?</b><br>Pay <b>${amt}</b> to <b>Northbridge Council</b><div class="phone-btns row"><button class="btn" id="approve" type="button">Approve</button><button class="btn ghost" id="decline" type="button">Decline</button></div>`);
       $("#approve", box).onclick = () => { $(".row", box).innerHTML = "<b>✓ Approved</b>"; S.pay.ref = "NBC-" + Math.floor(100000 + Math.random() * 900000); S.badges.add("paid"); S.councilDone = true; go("council_done"); };
-      $("#decline", box).onclick = () => { $(".row", box).innerHTML = "<b>Declined</b>"; say("council_declined"); setTimeout(() => { if (S.screen === "council_approve") render(); }, 6000); };
+      $("#decline", box).onclick = () => { $(".row", box).innerHTML = "<b>Declined</b>"; say("council_declined"); later(() => { if (S.screen === "council_approve") render(); }, 6000); };
       say("council_approve");
     },
 
@@ -974,7 +1043,7 @@
           document.querySelectorAll(".choice").forEach(x => { x.disabled = true; x.setAttribute("aria-pressed", x === b); });
           $("#hp-res").innerHTML = `<div class="result good">✓ ${q.opts[i][0]}</div><p class="mt-1">${q.why}</p><button class="btn brand" id="hp-next" type="button">Next</button>`;
           hintSel = "#hp-next"; say("help_right");
-          $("#hp-next").onclick = () => { S.helpIdx++; render(); };
+          $("#hp-next").onclick = () => { const previous = captureStep(); S.helpIdx++; go("help", previous); };
         } else {
           slip(`Help Point: chose "${q.opts[i][0]}"`); b.disabled = true;
           $("#hp-res").innerHTML = `<div class="result bad">Not quite.</div><p class="mt-1">${q.opts[i][1]}</p>`;
@@ -1000,7 +1069,7 @@
           <div class="panel"><b>Remember</b><ul><li>Don't press links in unexpected texts.</li><li>Ring a number you already trust, like the one on your card.</li><li>Your bank will never ask for your PIN or a security code.</li></ul></div>
           <div class="mt-2 row"><button class="btn brand" id="bk-badges" type="button">See my badges</button><button class="btn ghost" id="bk-again" type="button">Play again</button></div></div>`;
         $("#bk-badges").onclick = () => go("badges");
-        $("#bk-again").onclick = () => { S.bankIdx = 0; S.bankScore = 0; S.bankAnswered = false; render(); };
+        $("#bk-again").onclick = () => { S.bankIdx = 0; S.bankScore = 0; S.bankAnswered = false; stepHistory = []; render(); };
         say("bank_done"); return;
       }
       hintSel = S.bankAnswered ? "#bk-next" : "#bk-btns";
@@ -1009,13 +1078,13 @@
         <div class="scam-sms"><b>${esc(m.from)}</b><br>${esc(m.text)}</div>
         <div class="mt-1 row" id="bk-btns"><button class="ghost btn" id="bk-safe" type="button">Safe</button><button class="ghost btn" id="bk-scam" type="button">Scam</button></div>
         <div class="mt-1" id="bk-res"></div></div>`;
-      if (!S.bankAnswered) { setTimeout(() => sms(m.from, esc(m.text)), 400); if (S.bankIdx === 0) say("bank_intro"); }
+      if (!S.bankAnswered) { later(() => sms(m.from, esc(m.text)), 400); if (S.bankIdx === 0) say("bank_intro"); }
       const pick = (saidScam) => {
         if (S.bankAnswered) return; S.bankAnswered = true;
         const right = saidScam === m.scam; if (right) S.bankScore++; else slip(`Scam spotter: got "${m.from}" wrong`);
         $("#bk-res").innerHTML = `<div class="result ${right ? "good" : "bad"}">${right ? "✓ Right!" : "Not quite."} ${m.scam ? "It's a scam." : "It's safe."}</div><p class="mt-1">${esc(m.why)}</p><button class="btn brand" id="bk-next" type="button">Next message</button>`;
         hintSel = "#bk-next"; say(right ? "bank_right" : "bank_wrong");
-        $("#bk-next").onclick = () => { S.bankIdx++; S.bankAnswered = false; render(); };
+        $("#bk-next").onclick = () => { const previous = captureStep(); S.bankIdx++; S.bankAnswered = false; go("bank", previous); };
       };
       $("#bk-safe").onclick = () => pick(false);
       $("#bk-scam").onclick = () => pick(true);
@@ -1028,7 +1097,7 @@
     v.innerHTML = `<div class="vault-head">🔒 Practice Vault <small>pretend password manager</small></div><p class="my-h">${update ? "Update" : "Save"} the password for <b>pennymail.test</b>?<br><small>${esc(S.mail.addr)} · ••••••••••••</small></p><div class="row"><button class="btn brand" id="v-save" type="button">${update ? "Update" : "Save"} password</button><button class="btn ghost" id="v-no" type="button">Not now</button></div>`;
     $(".browser").appendChild(v); hintSel = "#v-save"; v.scrollIntoView({ behavior: "smooth", block: "center" }); $("#v-save").focus({ preventScroll: true });
     $("#v-save").onclick = () => { S.badges.add("vault"); S.mail.vault = true; v.remove(); toast("Saved in Practice Vault"); next(); };
-    $("#v-no").onclick = () => { v.remove(); say("mail_vault_no"); setTimeout(next, 3500); };
+    $("#v-no").onclick = () => { v.remove(); say("mail_vault_no"); later(next, 3500); };
     if (!update) say("mail_vault");
   }
 
@@ -1105,7 +1174,20 @@
   }
   $("#t-menu").onclick = openMenu;
 
-  function render() { (screens[S.screen] || screens.hub)(); }
+  function render() {
+    screenVersion++;
+    stopVoice();
+    closeSheet();
+    document.querySelectorAll(".vault").forEach(el => el.remove());
+    $("#toast").hidden = true;
+    // Old phone actions must not remain usable after moving to another step.
+    $("#phone-screen").querySelectorAll("button").forEach(el => { el.disabled = true; });
+    if (!taskOf(S.screen)) { stepHistory = []; clearPhone(); }
+    if (S.screen === "gp_scam") { S.scamAnswered = false; S.clues = new Set(); }
+    stepStart = structuredClone(S);
+    (screens[S.screen] || screens.hub)();
+    addStepControls();
+  }
   render();
   if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
 })();
