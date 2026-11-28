@@ -178,8 +178,8 @@
   "call_159": "Use the keypad to dial one, five, nine, then press the green call button. If you're using a landline, use a different phone, or wait a few minutes first, in case the scammer is still on the line.",
   "call_wrongnum": "That's not one five nine. Press Delete, then try one, five, nine.",
   "call_done": "Brilliant. If a caller ever asks you for a code, hang up, and call one five nine. Your bank will never ask you to read out a code.",
-  "mail_app": "Now use your own phone as the second lock. Open your phone's camera, point it at the square, and tap the link. Your phone will show six numbers. Type them into the box. The numbers change every thirty seconds, and that's normal.",
-  "mail_app_ok": "Done. Your own phone is now your second lock. And nothing about you was used, only a random practice key."
+  "mail_app": "Now use your own phone as the second lock. Open an authenticator app on your phone, like Google Authenticator or Microsoft Authenticator. Press the plus button, choose scan a Q R code, and point your phone at the square. The app will show six numbers. Type them into the box. The numbers change every thirty seconds, and that's normal.",
+  "mail_app_ok": "Done. Your own phone is now your second lock. Nothing about you was used, only a random practice key. When you've finished practising, you can delete Practice Street from the app."
 }
 </script>
 
@@ -240,7 +240,7 @@
   "call_hungup": "Well done, you hung up on a scammer. Hanging up is always allowed.",
   "call_shared": "That was a scammer, and that's okay. Let's look at the warning signs together.",
   "call_159": "Dial one, five, nine on the keypad, then press the green call button.",
-  "mail_app": "Scan the square with your phone's camera, then type the six numbers it shows.",
+  "mail_app": "Scan the square with your authenticator app, then type the six numbers it shows.",
   "mail_app_ok": "Done. Your own phone is now your second lock."
 }
 </script>
@@ -925,7 +925,7 @@
         <div class="choices">
           <button class="choice" id="pk" type="button"><b>Set up a passkey</b> <span class="chip go">Easiest</span><small>Use your phone's fingerprint, face or screen lock. Nothing to type, and scam websites can't steal it.</small></button>
           <button class="choice" id="tx" type="button"><b>Text me a code</b><small>Penny Mail sends a 6-number code to your phone each time.</small></button>
-          <button class="choice" id="app" type="button"><b>Use an authenticator app on your own phone</b> <span class="chip go">Your own phone</span><small>Scan a square with your phone's camera. Your phone then shows a new 6-number code every 30 seconds. Nothing about you is used.</small></button>
+          <button class="choice" id="app" type="button"><b>Use an authenticator app on your own phone</b> <span class="chip go">Your own phone</span><small>Use a free app like Google Authenticator or Microsoft Authenticator. It shows a new 6-number code every 30 seconds. Nothing about you is used.</small></button>
         </div>
         <div class="mt-1" id="two-zone"></div></div>`;
       $("#pk").onclick = () => {
@@ -1785,24 +1785,24 @@
   function setupOwnPhone() {
     const T = window.PracticeTOTP;
     if (!S.mail.totp) S.mail.totp = T.newSecret();
-    const url = new URL("phone.html", location.href); url.search = ""; url.hash = "k=" + S.mail.totp;
-    const local = location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
+    // A standard otpauth:// address, so any real authenticator app can scan it. Nothing to open on the web.
+    const otp = `otpauth://totp/${encodeURIComponent("Practice Street")}:${encodeURIComponent("Penny Mail practice")}?secret=${S.mail.totp}&issuer=${encodeURIComponent("Practice Street")}&algorithm=SHA1&digits=6&period=30`;
+    const keyGroups = S.mail.totp.match(/.{1,4}/g).join(" ");
     let svg = "";
-    try { const q = window.qrcode(0, "M"); q.addData(url.href); q.make(); svg = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { svg = ""; }
+    try { const q = window.qrcode(0, "M"); q.addData(otp); q.make(); svg = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { svg = ""; }
     hintSel = ".qr-box";
     $("#two-zone").innerHTML = `<div class="app-setup">
       <ol class="app-steps">
-        <li>Open the <b>camera</b> on your own phone and point it at the square.</li>
-        <li>Tap the link that appears. A <b>practice authenticator</b> opens.</li>
-        <li>Type the 6 numbers it shows into the box below.</li>
+        <li>Open an <b>authenticator app</b> on your own phone, such as Google Authenticator or Microsoft Authenticator. They're free from your phone's app store.</li>
+        <li>Press <b>+</b> (add an account), then <b>Scan a QR code</b>, and point your phone at the square.</li>
+        <li><b>Practice Street</b> appears in the app with 6 numbers. Type them into the box below.</li>
       </ol>
       <div class="app-qr-row">
-        <div class="qr-box" role="img" aria-label="QR code. It opens the practice authenticator on your phone.">${svg}</div>
-        <p class="qr-safe">${icon("shield")}<span>This square holds only a random practice key. <b>No name, number or email.</b> When you close the tab on your phone, it's gone.</span></p>
+        <div class="qr-box" role="img" aria-label="QR code for your authenticator app. It holds only a random practice key.">${svg}</div>
+        <p class="qr-safe">${icon("shield")}<span>This square holds only a random practice key. <b>No name, number or email.</b> When you've finished, you can delete Practice Street from the app.</span></p>
       </div>
-      ${local ? `<p class="app-local">${icon("info")}<span>Your phone can't open this computer's own address (${esc(location.host || "a file")}). Open Practice Street from its web link to scan, or use the practice phone on this screen.</span></p>` : ""}
-      <details class="app-more"><summary>Can't scan it?</summary><p class="mt-h">On your phone, type this address:</p><p class="app-url"><code>${esc(url.href)}</code></p></details>
-      <button class="btn ghost" id="app-onscreen" type="button">No smartphone? Show the practice phone on this screen</button>
+      <details class="app-more"><summary>Can't scan it?</summary><p class="mt-h">In the app, choose <b>Enter a setup key</b> instead. For the account name type <b>Practice Street</b>, then type this key (the spaces don't matter). Choose <b>Time based</b> if it asks.</p><p class="app-url"><code>${keyGroups}</code></p></details>
+      <button class="btn ghost" id="app-onscreen" type="button">No authenticator app? Show a practice one on this screen</button>
       <div id="app-screen"></div>
       <form id="appf" class="stack mt-1" novalidate>
         <div class="field"><label for="app-code">Enter the 6 numbers from your phone</label><span class="help">The numbers change every 30 seconds. Type whichever ones are showing.</span>
