@@ -425,7 +425,6 @@
   const screens = {
     hub() {
       setUrl("practice-street.test"); hintSel = !S.mailDone ? "#shop-mail" : !S.gpDone ? "#shop-gp" : "#shop-bank";
-      const chip = (done, open) => done ? `<span class="chip done">✓ Finished</span>` : open ? `<span class="chip go">Ready to practise</span>` : `<span class="chip">Coming soon</span>`;
       site.innerHTML = `
         <div class="hub-hero">
           <h1>Welcome to Practice Street</h1>
@@ -438,7 +437,6 @@
           <button class="shop bank" id="shop-bank" role="listitem" type="button"><span class="logo">PB</span><span class="shop-body"><h3>Penny Bank</h3><span class="shop-task">Spot scam text messages</span></span><span class="shop-go">${S.bankDone ? `<span class="tag done">✓ Done</span>` : "3 min →"}</span></button>
           <button class="shop council" id="shop-council" role="listitem" type="button"><span class="logo">NC</span><span class="shop-body"><h3>Northbridge Council</h3><span class="shop-task">Pay a council tax bill with a card</span></span><span class="shop-go">${S.councilDone ? `<span class="tag done">✓ Done</span>` : "4 min →"}</span></button>
           <button class="shop help" id="shop-help" role="listitem" type="button"><span class="logo">?</span><span class="shop-body"><h3>Help Point</h3><span class="shop-task">What to do if you think you've been scammed</span></span><span class="shop-go">${S.helpDone ? `<span class="tag done">✓ Done</span>` : "3 min →"}</span></button>
-        </div>${chip(S.councilDone, true)}<span class="shop-task">About 4 minutes</span></div></button>
         </div>
         ${S.badges.size ? `<p class="mt-3">You have <b>${S.badges.size}</b> confidence badge${S.badges.size > 1 ? "s" : ""}. <button class="btn ghost" id="see-badges" type="button">See my badges</button></p>` : ""}`;
       $("#begin")?.addEventListener("click", () => { audioUnlocked = true; $("#begin").remove(); say("start"); });

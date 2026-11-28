@@ -33,18 +33,11 @@
   --font-head: "Lexend", "Atkinson Hyperlegible", "Verdana", sans-serif;
   --scale: 1;
   --radius: .75rem;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #14171b; --surface: #1c2026; --ink: #eceff3; --muted: #a6afbb; --line: #30363f;
-    --accent: #7fa8ea; --accent-ink: #0d1726; --accent-soft: #1f2a3b;
-    --practice: #2e2a1a; --practice-ink: #f1e2a6;
-    --good: #7cc99a; --good-soft: #1b2a21; --bad: #f0998b; --bad-soft: #33201d;
-    --phone: #000000; --phone-screen: #1f2329; --bubble: #2c323a; --focus: #f2b632;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
+/* Light is always the default, whatever the device or browser theme.
+   Dark colours apply only when the app itself sets data-app-theme="dark" (e.g. from a settings option). */
+:root[data-app-theme="dark"] {
   --bg: #14171b; --surface: #1c2026; --ink: #eceff3; --muted: #a6afbb; --line: #30363f;
   --accent: #7fa8ea; --accent-ink: #0d1726; --accent-soft: #1f2a3b;
   --practice: #2e2a1a; --practice-ink: #f1e2a6;
@@ -839,7 +832,6 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
   const screens = {
     hub() {
       setUrl("practice-street.test"); hintSel = !S.mailDone ? "#shop-mail" : !S.gpDone ? "#shop-gp" : "#shop-bank";
-      const chip = (done, open) => done ? `<span class="chip done">✓ Finished</span>` : open ? `<span class="chip go">Ready to practise</span>` : `<span class="chip">Coming soon</span>`;
       site.innerHTML = `
         <div class="hub-hero">
           <h1>Welcome to Practice Street</h1>
@@ -852,7 +844,6 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
           <button class="shop bank" id="shop-bank" role="listitem" type="button"><span class="logo">PB</span><span class="shop-body"><h3>Penny Bank</h3><span class="shop-task">Spot scam text messages</span></span><span class="shop-go">${S.bankDone ? `<span class="tag done">✓ Done</span>` : "3 min →"}</span></button>
           <button class="shop council" id="shop-council" role="listitem" type="button"><span class="logo">NC</span><span class="shop-body"><h3>Northbridge Council</h3><span class="shop-task">Pay a council tax bill with a card</span></span><span class="shop-go">${S.councilDone ? `<span class="tag done">✓ Done</span>` : "4 min →"}</span></button>
           <button class="shop help" id="shop-help" role="listitem" type="button"><span class="logo">?</span><span class="shop-body"><h3>Help Point</h3><span class="shop-task">What to do if you think you've been scammed</span></span><span class="shop-go">${S.helpDone ? `<span class="tag done">✓ Done</span>` : "3 min →"}</span></button>
-        </div>${chip(S.councilDone, true)}<span class="shop-task">About 4 minutes</span></div></button>
         </div>
         ${S.badges.size ? `<p class="mt-3">You have <b>${S.badges.size}</b> confidence badge${S.badges.size > 1 ? "s" : ""}. <button class="btn ghost" id="see-badges" type="button">See my badges</button></p>` : ""}`;
       $("#begin")?.addEventListener("click", () => { audioUnlocked = true; $("#begin").remove(); say("start"); });
