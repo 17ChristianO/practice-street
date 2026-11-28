@@ -48,6 +48,24 @@ The pretend phone rings with a call from "Penny Bank". The caller asks for a cod
   `LINE159_VOICE_ID` or `BANK_VOICE_ID`. Without clips, the call uses the browser's voices, or captions only.
 - Sam's new lines (`call_*` in coach-lines and coach-short) are recorded with `generate-voice.mjs` as usual.
 
+## Practise on your own phone (2-step with an authenticator)
+In Penny Mail's "Add a second lock", **Use an authenticator app on your own phone** shows a QR code.
+The learner scans it with their own phone, which opens `phone.html`: a practice authenticator showing a new
+6-digit code every 30 seconds. They type it into the laptop.
+- The QR code holds only a random practice key, after `#` in the address, which browsers never send to a server.
+  No name, number or email is used. The phone page removes the key from its address bar, and Delete (or closing the tab) removes it.
+- Codes follow RFC 6238 (`js/practice-totp.js`, shared by both pages). Check it with `node tools/test-totp.cjs`.
+- The phone must be able to open the site's address, so this needs the public web link (for example GitHub Pages),
+  not Live Server's `127.0.0.1`. Without a smartphone, "Show the practice phone on this screen" works anywhere.
+- QR codes are drawn by `vendor/qrcode.js` (qrcode-generator 1.4.4, MIT licence, Kazuhiko Arase), kept in the repo so nothing loads from elsewhere.
+
+## Privacy protections
+- **Real-details guard:** if anything typed looks like a real email address, UK phone number or bank card, it's cleared
+  straight away (checked in the page, never kept or sent) and the learner is shown the pretend one to use. The pretend
+  phone numbers are from Ofcom's ranges for TV and drama (for example 07700 900123), so they're never real.
+- **Confidence question (1 to 5)** at the start and on the badges page, kept in memory only and shown in the Helper view.
+- Text size and contrast settings are kept for this tab only (`sessionStorage`). No cookies, no `localStorage`.
+
 ## Adding a task
 1. Add coach lines to the JSON block.
 2. Add screen functions to `screens` (use `say("line_id")`, `sms(from, html)` for the phone, `hintSel` for "Show me where").

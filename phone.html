@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Practice authenticator · Practice Street</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="auth-page">
+<!-- Practice authenticator for the learner's own phone. Opened by scanning the QR code in Penny Mail.
+     The practice key comes in the part of the address after #, which browsers never send to any server.
+     It is kept in this tab's memory only; closing the tab, or pressing Delete, removes it. -->
+<div class="strip" role="banner">
+  <div class="lplate" aria-hidden="true">L</div>
+  <div class="strip-text"><strong>Practice mode.</strong> This is a pretend authenticator. It knows nothing about you.</div>
+</div>
+
+<main class="auth-main">
+  <section class="auth-card" id="auth" hidden aria-labelledby="auth-title">
+    <p class="auth-app">Practice authenticator</p>
+    <h1 class="auth-title" id="auth-title">Penny Mail <span>(practice account)</span></h1>
+    <div class="auth-code-wrap">
+      <svg class="auth-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="auth-ring-bg" cx="22" cy="22" r="19"/><circle class="auth-ring-fg" id="ring" cx="22" cy="22" r="19"/></svg>
+      <p class="auth-code" id="code" aria-live="polite" aria-atomic="true">··· ···</p>
+    </div>
+    <p class="auth-left" id="left">New code in 30 seconds</p>
+    <p class="auth-help">Type these 6 numbers into Penny Mail on the computer.<br>A new code appears every 30 seconds. That's normal: use whichever code is showing.</p>
+    <div class="auth-safe">
+      <p><b>Never tell anyone this code</b>, even if they say they're from your bank or email company.</p>
+    </div>
+    <button class="btn ghost auth-delete" id="delete" type="button">Delete this practice key</button>
+  </section>
+
+  <section class="auth-card" id="none" hidden aria-labelledby="none-title">
+    <h1 class="auth-title" id="none-title">No practice key here</h1>
+    <p>Open Practice Street on a computer, go to Penny Mail, and choose <b>Use an authenticator app on your own phone</b>. Then scan the square with your phone's camera.</p>
+  </section>
+
+  <section class="auth-card" id="gone" hidden aria-labelledby="gone-title">
+    <h1 class="auth-title" id="gone-title">Practice key deleted</h1>
+    <p>Nothing is left on this phone. You can close this tab.</p>
+  </section>
+</main>
+
+<script src="js/practice-totp.js"></script>
+<script>
+(() => {
+  "use strict";
+  const T = window.PracticeTOTP, $ = s => document.querySelector(s);
+  // read the key from the part after #, then take it out of the address bar and browser history
+  const key = (new URLSearchParams(location.hash.slice(1)).get("k") || "").toUpperCase();
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  let secret = T.isValidSecret(key) ? key : null, timer = null, last = "";
+  const RING = 2 * Math.PI * 19;
+  function show(id) { ["auth", "none", "gone"].forEach(x => { $("#" + x).hidden = x !== id; }); }
+  async function tick() {
+    if (!secret) return;
+    const now = Date.now(), left = T.secondsLeft(now);
+    const code = await T.totp(secret, now);
+    if (code !== last) { last = code; $("#code").textContent = code.slice(0, 3) + " " + code.slice(3); }
+    $("#left").textContent = `New code in ${left} second${left === 1 ? "" : "s"}`;
+    $("#ring").style.strokeDashoffset = String(RING * (1 - left / T.STEP));
+  }
+  $("#ring").style.strokeDasharray = String(RING);
+  $("#delete").onclick = () => { secret = null; clearInterval(timer); $("#code").textContent = ""; show("gone"); };
+  if (secret) { show("auth"); tick(); timer = setInterval(tick, 1000); } else show("none");
+})();
+</script>
+</body>
+</html>

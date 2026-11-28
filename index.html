@@ -177,7 +177,9 @@
   "call_flags_done": "You've looked at them all. Now let's practise what to do next. You call your bank yourself, on one five nine.",
   "call_159": "Use the keypad to dial one, five, nine, then press the green call button. If you're using a landline, use a different phone, or wait a few minutes first, in case the scammer is still on the line.",
   "call_wrongnum": "That's not one five nine. Press Delete, then try one, five, nine.",
-  "call_done": "Brilliant. If a caller ever asks you for a code, hang up, and call one five nine. Your bank will never ask you to read out a code."
+  "call_done": "Brilliant. If a caller ever asks you for a code, hang up, and call one five nine. Your bank will never ask you to read out a code.",
+  "mail_app": "Now use your own phone as the second lock. Open your phone's camera, point it at the square, and tap the link. Your phone will show six numbers. Type them into the box. The numbers change every thirty seconds, and that's normal.",
+  "mail_app_ok": "Done. Your own phone is now your second lock. And nothing about you was used, only a random practice key."
 }
 </script>
 
@@ -237,7 +239,9 @@
   "call_declined": "Not answering is perfectly safe. Just for practice, let's answer it this time.",
   "call_hungup": "Well done, you hung up on a scammer. Hanging up is always allowed.",
   "call_shared": "That was a scammer, and that's okay. Let's look at the warning signs together.",
-  "call_159": "Dial one, five, nine on the keypad, then press the green call button."
+  "call_159": "Dial one, five, nine on the keypad, then press the green call button.",
+  "mail_app": "Scan the square with your phone's camera, then type the six numbers it shows.",
+  "mail_app_ok": "Done. Your own phone is now your second lock."
 }
 </script>
 
@@ -259,6 +263,8 @@
 }
 </script>
 
+<script src="js/practice-totp.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script>
 (() => {
   "use strict";
@@ -271,7 +277,7 @@
   const fresh = () => ({
     screen: "hub", user: {}, code: "", badges: new Set(), reason: "", day: "", time: "", ref: "",
     scamAnswered: false, clues: new Set(), bankIdx: 0, bankScore: 0, bankAnswered: false, gpDone: false, bankDone: false, councilDone: false, helpIdx: 0, helpDone: false, call: {}, callDone: false, pay: {}, mail: {}, mailDone: false,
-    stats: { started: Date.now(), hints: {}, slips: [], visited: new Set(), solo: null, soloResults: [] }
+    stats: { started: Date.now(), hints: {}, slips: [], visited: new Set(), solo: null, soloResults: [], conf: { before: null, after: null, skipped: false }, guarded: 0 }
   });
   let S = fresh();
   let stepHistory = [], stepStart = null, stepStartScreen = null, screenVersion = 0;
@@ -585,6 +591,7 @@
           <p class="lead">Practise doing things online, with no risk. Choose one place to visit. Sam will help you, one step at a time.</p>
           ${audioUnlocked ? "" : `<button class="btn ghost" id="begin" type="button">▶ Hear Sam speak</button>`}
         </div>
+        ${confAsk("before")}
         <div class="street" role="list">
           <button class="shop mail feature" id="shop-mail" role="listitem" type="button"><span class="logo">PM</span><span class="shop-body"><span class="tag">Start here</span><h3>Penny Mail</h3><span class="shop-task">Keep your email safe, and get back in if you're locked out</span></span><span class="shop-go">${S.mailDone ? `<span class="tag done">✓ Done</span>` : "7 min →"}</span></button>
           <button class="shop gp" id="shop-gp" role="listitem" type="button"><span class="logo">RG</span><span class="shop-body"><h3>Riverside GP</h3><span class="shop-task">Make an account and book a doctor's appointment</span></span><span class="shop-go">${S.gpDone ? `<span class="tag done">✓ Done</span>` : "5 min →"}</span></button>
@@ -813,12 +820,13 @@
 
     badges() {
       setUrl("practice-street.test", "/my-badges"); hintSel = "#wipe";
-      const B = [["passphrase", "Aa", "Made a strong password"], ["vault", "PM", "Used a password manager"], ["passkey", "🔑", "Turned on a second lock"], ["recovered", "↺", "Got back into a locked account"], ["account", "AC", "Made an account"], ["code", "2S", "Used a security code"], ["scam", "!", "Spotted a scam"], ["booked", "GP", "Booked an appointment"], ["spotter", "★", "Scam spotter (Penny Bank)"], ["paid", "£", "Paid a bill safely"], ["aftercare", "✓", "Knows what to do after a scam"], ["hungup", "☎", "Hung up on a scam call"], ["call159", "159", "Called 159 to check"]];
+      const B = [["passphrase", "Aa", "Made a strong password"], ["vault", "PM", "Used a password manager"], ["passkey", "🔑", "Turned on a second lock"], ["recovered", "↺", "Got back into a locked account"], ["account", "AC", "Made an account"], ["code", "2S", "Used a security code"], ["scam", "!", "Spotted a scam"], ["booked", "GP", "Booked an appointment"], ["spotter", "★", "Scam spotter (Penny Bank)"], ["paid", "£", "Paid a bill safely"], ["aftercare", "✓", "Knows what to do after a scam"], ["hungup", "☎", "Hung up on a scam call"], ["call159", "159", "Called 159 to check"], ["ownphone", "📱", "Used my own phone for 2-step"]];
       site.innerHTML = `
         <h1 class="mb-h">Your confidence badges</h1>
         <p class="lead">You earned ${S.badges.size} of ${B.length}. Each one is a real skill you can use on real websites.</p>
         <div class="badges">${B.map(([k, m, t]) => `<div class="badge ${S.badges.has(k) ? "earned" : ""}"><div class="medal">${m}</div><b>${t}</b><small>${S.badges.has(k) ? "Earned" : "Not yet"}</small></div>`).join("")}</div>
         ${soloOffer()}
+        ${S.badges.size ? confAsk("after") : ""}
         <h3>Ready to try it for real?</h3>
         <div class="real">
           <div class="panel"><h4>Protect your real email</h4><p class="mb-h">Most email providers have a security check page. Ask someone you trust to sit with you while you do yours.</p><a href="https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online" target="_blank" rel="noopener">NCSC: top tips for staying secure ↗</a></div>
@@ -917,6 +925,7 @@
         <div class="choices">
           <button class="choice" id="pk" type="button"><b>Set up a passkey</b> <span class="chip go">Easiest</span><small>Use your phone's fingerprint, face or screen lock. Nothing to type, and scam websites can't steal it.</small></button>
           <button class="choice" id="tx" type="button"><b>Text me a code</b><small>Penny Mail sends a 6-number code to your phone each time.</small></button>
+          <button class="choice" id="app" type="button"><b>Use an authenticator app on your own phone</b> <span class="chip go">Your own phone</span><small>Scan a square with your phone's camera. Your phone then shows a new 6-number code every 30 seconds. Nothing about you is used.</small></button>
         </div>
         <div class="mt-1" id="two-zone"></div></div>`;
       $("#pk").onclick = () => {
@@ -931,6 +940,7 @@
         $("#txf").onsubmit = ev => { ev.preventDefault(); if ($("#tx-code").value.trim() !== S.mail.code) { $("#tx-err").hidden = false; slip("Typed the Penny Mail code wrongly"); return; } S.mail.second = "text"; S.badges.add("passkey"); go("mail_backup"); };
         say("mail_sms2sv");
       };
+      $("#app").onclick = () => setupOwnPhone();
       say("mail_2sv");
     },
 
@@ -1028,7 +1038,7 @@
       setUrl("pennymail.test", "/inbox"); hintSel = "#md-badges";
       site.innerHTML = `<div class="mail">${mailHead}${mailProgress(5)}
         <div class="big result good">✓ You're back in your email</div>
-        ${soloOn() ? soloResult("mail") : `<div class="mt-1 panel"><b>What you practised</b><ul class="mt-h m-0b"><li>A strong password made of three random words</li><li>Saving it in a password manager</li><li>${S.mail.second === "passkey" ? "A passkey with your fingerprint" : "Two-step verification by text"}</li><li>Writing down backup codes</li><li>Getting back in after forgetting your password</li><li>Ignoring a fake "support" text asking for your code</li></ul></div>`}
+        ${soloOn() ? soloResult("mail") : `<div class="mt-1 panel"><b>What you practised</b><ul class="mt-h m-0b"><li>A strong password made of three random words</li><li>Saving it in a password manager</li><li>${S.mail.second === "passkey" ? "A passkey with your fingerprint" : S.mail.second === "app" ? "An authenticator app on your own phone" : "Two-step verification by text"}</li><li>Writing down backup codes</li><li>Getting back in after forgetting your password</li><li>Ignoring a fake "support" text asking for your code</li></ul></div>`}
         <div class="mt-1 row"><button class="btn brand" id="md-badges" type="button">See my confidence badges</button><button class="btn ghost" id="md-solo" type="button">${soloOn() ? "Try again on your own" : "Try it on your own"}</button><button class="btn ghost" id="md-home" type="button">Back to the street</button></div></div>`;
       $("#md-solo").onclick = () => startSolo("mail");
       $("#md-badges").onclick = () => go("badges");
@@ -1768,6 +1778,145 @@
     say("call_done");
   };
 
+  // ---------- Your own phone as the second lock ----------
+  // The laptop shows a QR code holding only a random practice key. The learner's phone opens phone.html,
+  // which makes the same 6-digit code from that key and the clock (RFC 6238, js/practice-totp.js).
+  // The key travels after "#", which browsers never send to a server. No name, number or email is used.
+  function setupOwnPhone() {
+    const T = window.PracticeTOTP;
+    if (!S.mail.totp) S.mail.totp = T.newSecret();
+    const url = new URL("phone.html", location.href); url.search = ""; url.hash = "k=" + S.mail.totp;
+    const local = location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
+    let svg = "";
+    try { const q = window.qrcode(0, "M"); q.addData(url.href); q.make(); svg = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { svg = ""; }
+    hintSel = ".qr-box";
+    $("#two-zone").innerHTML = `<div class="app-setup">
+      <ol class="app-steps">
+        <li>Open the <b>camera</b> on your own phone and point it at the square.</li>
+        <li>Tap the link that appears. A <b>practice authenticator</b> opens.</li>
+        <li>Type the 6 numbers it shows into the box below.</li>
+      </ol>
+      <div class="app-qr-row">
+        <div class="qr-box" role="img" aria-label="QR code. It opens the practice authenticator on your phone.">${svg}</div>
+        <p class="qr-safe">${icon("shield")}<span>This square holds only a random practice key. <b>No name, number or email.</b> When you close the tab on your phone, it's gone.</span></p>
+      </div>
+      ${local ? `<p class="app-local">${icon("info")}<span>Your phone can't open this computer's own address (${esc(location.host || "a file")}). Open Practice Street from its web link to scan, or use the practice phone on this screen.</span></p>` : ""}
+      <details class="app-more"><summary>Can't scan it?</summary><p class="mt-h">On your phone, type this address:</p><p class="app-url"><code>${esc(url.href)}</code></p></details>
+      <button class="btn ghost" id="app-onscreen" type="button">No smartphone? Show the practice phone on this screen</button>
+      <div id="app-screen"></div>
+      <form id="appf" class="stack mt-1" novalidate>
+        <div class="field"><label for="app-code">Enter the 6 numbers from your phone</label><span class="help">The numbers change every 30 seconds. Type whichever ones are showing.</span>
+          <input id="app-code" class="code-input" inputmode="numeric" maxlength="7" autocomplete="one-time-code">
+          <span class="err" id="app-err" hidden>That doesn't match. Check the numbers on your phone. If they just changed, type the new ones.</span></div>
+        <button class="btn brand" type="submit" id="app-go">Turn on</button>
+      </form></div>`;
+    $("#app-code").addEventListener("input", e => { e.target.value = e.target.value.replace(/[^\d ]/g, "").slice(0, 7); hintSel = e.target.value.replace(/\D/g, "").length === 6 ? "#app-go" : ".qr-box"; });
+    $("#app-onscreen").onclick = () => {
+      $("#app-onscreen").remove();
+      $("#app-screen").innerHTML = `<div class="auth-mini" role="group" aria-label="Practice authenticator on this screen"><p class="auth-app">Practice authenticator</p><p class="auth-mini-acc">Penny Mail (practice account)</p><p class="auth-code" id="app-live" aria-live="polite" aria-atomic="true">··· ···</p><p class="auth-left" id="app-left"></p></div>`;
+      hintSel = "#app-code";
+      const loop = async () => {
+        const el = $("#app-live"); if (!el) return;
+        const code = await T.totp(S.mail.totp), left = T.secondsLeft();
+        el.textContent = code.slice(0, 3) + " " + code.slice(3);
+        $("#app-left").textContent = `New code in ${left} second${left === 1 ? "" : "s"}`;
+        later(loop, 1000);
+      };
+      loop();
+    };
+    $("#appf").onsubmit = async ev => {
+      ev.preventDefault();
+      const v = screenVersion;
+      const ok = await T.verify(S.mail.totp, $("#app-code").value);
+      if (v !== screenVersion) return;
+      if (!ok) { $("#app-err").hidden = false; slip("Typed the authenticator code wrongly"); $("#app-code").focus(); return; }
+      S.mail.second = "app"; S.badges.add("passkey"); S.badges.add("ownphone");
+      $("#two-zone").innerHTML = `<div class="result good">✓ Your own phone is now your second lock. Nothing about you was used.</div><div class="mt-1"><button class="btn brand" id="to-backup" type="button">Continue</button></div>`;
+      hintSel = "#to-backup"; $("#to-backup").onclick = () => go("mail_backup"); $("#to-backup").focus();
+      say("mail_app_ok");
+    };
+    say("mail_app");
+  }
+
+  // ---------- Real-details guard ----------
+  // Practice Street only needs pretend details. If something typed looks like a real email address,
+  // UK phone number or bank card, it is cleared at once (checked here in the page, never kept or sent)
+  // and the learner is shown the pretend one to use instead.
+  const REAL_DOMAIN = /\.(com|co\.uk|org|org\.uk|net|uk|gov\.uk|nhs\.uk|nhs\.net|ac\.uk|me|info|io|co|ie|de|fr|es|it|nl|eu|biz|live|email|online|icloud)$/i;
+  // numbers set aside for TV and drama (Ofcom), used as the pretend ones
+  const DRAMA = /^(07700900\d{3}|01632960\d{3}|0\d{3}49[68]0\d{3}|02079460\d{3}|02896496\d{3}|02920180\d{3})$/;
+  const PRETEND_CARD = "4000001234567899";
+  function luhn(d) { let sum = 0; for (let i = 0; i < d.length; i++) { let n = +d[d.length - 1 - i]; if (i % 2) { n *= 2; if (n > 9) n -= 9; } sum += n; } return sum % 10 === 0; }
+  function realKind(v) {
+    const em = v.match(/[^\s@]+@([^\s@]+\.[^\s@]+)/);
+    if (em && REAL_DOMAIN.test(em[1]) && !/\.test$/i.test(em[1])) return "email";
+    for (const run of v.match(/\+?\d[\d\s().-]{8,22}\d/g) || []) {
+      let d = run.replace(/\D/g, "");
+      if (/^44\d{10}$/.test(d)) d = "0" + d.slice(2);
+      else if (/^0044\d{10}$/.test(d)) d = "0" + d.slice(4);
+      if (/^0[1237]\d{9}$/.test(d) && !DRAMA.test(d)) return "phone";
+      if (d.length >= 13 && d.length <= 19 && d !== PRETEND_CARD && luhn(d)) return "card";
+    }
+    return null;
+  }
+  const GUARD_MSG = {
+    email: "That looks like a real email address. This is practice, so please use a pretend one, like name@example.test.",
+    phone: "That looks like a real phone number. This is practice, so please use a pretend one, like 07700 900123.",
+    card: "That looks like a real bank card number. Never type your real card here. Use the pretend card on the screen."
+  };
+  site.addEventListener("input", e => {
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement) || el.type === "checkbox" || el.type === "radio") return;
+    const kind = realKind(el.value); if (!kind) return;
+    el.value = "";
+    S.stats.guarded++;
+    const box = el.closest(".field") || el.parentElement;
+    box.querySelector(".guard-note")?.remove();
+    box.insertAdjacentHTML("beforeend", `<p class="guard-note" role="alert">${icon("shield")}<span>${GUARD_MSG[kind]} <b>We've cleared it, and it wasn't kept.</b></span></p>`);
+  }, true);
+
+  // ---------- Confidence question (1 to 5), before and after ----------
+  // Kept in memory only, like everything else. Shown in the helper view as "before → after".
+  const CONF = ["Not at all", "A little", "Somewhat", "Quite", "Very"];
+  const confWord = n => n ? `${n} (${CONF[n - 1]})` : "–";
+  function confPair() { const c = S.stats.conf; return `${c.before || "–"} → ${c.after || "–"}`; }
+  function confAsk(when) {
+    const c = S.stats.conf;
+    if (when === "before" && (c.before || c.skipped)) return "";
+    const q = "How confident do you feel about setting up and protecting an online account, like your email?";
+    if (when === "after" && c.after) {
+      const d = c.before ? c.after - c.before : null;
+      const msg = d === null ? `You said ${confWord(c.after)}.`
+        : d > 0 ? `You started at ${confWord(c.before)} and now feel ${confWord(c.after)}. That's ${d} step${d > 1 ? "s" : ""} more confident.`
+        : d === 0 ? `You started and finished at ${confWord(c.after)}. That's okay. Confidence often grows on the second go.`
+        : "You feel a little less sure than at the start. That's okay: practice shows what's worth learning. Try a task again, or talk it through with your helper.";
+      return `<section class="conf-card" aria-labelledby="conf-title"><h3 id="conf-title">Your confidence</h3><p class="conf-result">${d > 0 ? icon("check") : icon("info")}<span>${msg}</span></p><button class="linkbtn" id="conf-change" type="button">Change my answer</button></section>`;
+    }
+    return `<section class="conf-card" aria-labelledby="conf-title">
+      <h3 id="conf-title">${when === "before" ? "Before you start" : "Now that you've practised"}</h3>
+      <p id="conf-q">${q}</p>
+      <div class="conf-scale" role="group" aria-labelledby="conf-q">${CONF.map((w, i) => `<button class="conf-opt" type="button" data-conf="${i + 1}" data-when="${when}"><b>${i + 1}</b><span>${w}</span></button>`).join("")}</div>
+      ${when === "before" ? `<button class="linkbtn" id="conf-skip" type="button">Skip this question</button>` : ""}
+    </section>`;
+  }
+  // swaps just the question card, so Sam doesn't start the page again
+  function swapConf(card, when) {
+    card.insertAdjacentHTML("afterend", confAsk(when)); card.remove();
+    const next = $(".conf-card"); if (next) { next.tabIndex = -1; (next.querySelector(".conf-opt") || next).focus(); }
+  }
+  site.addEventListener("click", e => {
+    const opt = e.target.closest(".conf-opt"), card = e.target.closest(".conf-card");
+    if (opt) {
+      const when = opt.dataset.when;
+      S.stats.conf[when] = +opt.dataset.conf;
+      swapConf(card, when);
+      if (when === "before") { toast("Thank you. We'll ask again at the end."); $("#shop-mail")?.focus(); }
+      return;
+    }
+    if (e.target.closest("#conf-skip")) { S.stats.conf.skipped = true; swapConf(card, "before"); $("#shop-mail")?.focus(); return; }
+    if (e.target.closest("#conf-change")) { S.stats.conf.after = null; swapConf(card, "after"); }
+  });
+
   // ---------- Privacy panel and helper view ----------
   const IDLE_MIN = 15; let lastActive = Date.now();
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { lastActive = Date.now(); }, true));
@@ -1793,15 +1942,18 @@
     if (S.user.phone) held.push(["Pretend phone number", S.user.phone]);
     if (S.day) held.push(["GP booking", `${S.day} ${S.time}`]);
     if (S.pay.amount) held.push(["Council payment", "£" + S.pay.amount + " on a pretend card"]);
+    if (S.mail.totp) held.push(["Practice authenticator key", "A random key, not linked to you"]);
+    const c = S.stats.conf; if (c.before || c.after) held.push(["Your confidence answers", confPair()]);
     sheet("Your privacy", `
       <div class="shield-grid">
-        <div class="shield good"><b>Saved on this computer</b><span>Nothing</span></div>
-        <div class="shield good"><b>Sent over the internet</b><span>Nothing</span></div>
+        <div class="shield good"><b>Saved on this computer</b><span>Nothing about you</span></div>
+        <div class="shield good"><b>Sent over the internet</b><span>None of your details</span></div>
         <div class="shield good"><b>Real accounts touched</b><span>None</span></div>
       </div>
       <h3 class="sub">Held in this page's memory right now</h3>
       ${held.length ? `<dl class="summary">${held.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : `<p>Nothing yet.</p>`}
-      <p class="mt-1">All details are pretend test data. Text messages are simulated on the pretend phone. Everything is wiped when you press Wipe, close the page, or after <b id="idle-left">${IDLE_MIN}:00</b> with no activity.</p>
+      ${S.stats.guarded ? `<p class="mt-1"><b>Real details caught and cleared: ${S.stats.guarded}.</b> They were never kept or sent.</p>` : ""}
+      <p class="mt-1">All details are pretend test data. Text messages are simulated on the pretend phone. Your text size and contrast choice is kept only until you close this tab. Everything is wiped when you press Wipe, close the page, or after <b id="idle-left">${IDLE_MIN}:00</b> with no activity.</p>
       <button class="btn helper" id="sh-wipe" type="button">Wipe everything now</button>`);
     $("#sh-wipe").onclick = wipeAll;
     say("privacy");
@@ -1815,7 +1967,7 @@
     const next = !S.mailDone ? "Protect your email with Penny Mail" : !S.gpDone ? "Book a GP appointment" : !S.bankDone ? "Scam spotter" : !S.councilDone ? "Pay council tax" : !S.helpDone ? "What to do after a scam" : "Try a real account together, side by side";
     sheet("Helper view", `
       <p>For a family member, tutor or volunteer sitting with the learner. Read it together, then close it. Nothing here is saved.</p>
-      <div class="shield-grid"><div class="shield"><b>Time practising</b><span>${mins} min</span></div><div class="shield"><b>Badges</b><span>${S.badges.size}</span></div><div class="shield"><b>"Show me where" used</b><span>${totalHints}×</span></div></div>
+      <div class="shield-grid"><div class="shield"><b>Time practising</b><span>${mins} min</span></div><div class="shield"><b>Badges</b><span>${S.badges.size}</span></div><div class="shield"><b>"Show me where" used</b><span>${totalHints}×</span></div><div class="shield"><b>Confidence (1 to 5)</b><span>${confPair()}</span></div></div>
       <div class="table-wrap"><table class="htable"><thead><tr><th>Task</th><th>Status</th><th>Hints</th></tr></thead><tbody>
       ${T.map(([k, n, d]) => `<tr><td>${n}</td><td>${d ? `<span class="chip done">Finished</span>` : (cur === k ? `<span class="chip go">In progress</span>` : `<span class="chip">Not started</span>`)}</td><td>${S.stats.hints[k] || 0}</td></tr>`).join("")}
       </tbody></table></div>

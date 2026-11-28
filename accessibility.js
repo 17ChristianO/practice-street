@@ -11,7 +11,7 @@
 
   // Load saved settings
   try {
-    const saved = JSON.parse(localStorage.getItem('a11y-settings'));
+    const saved = JSON.parse(sessionStorage.getItem('a11y-settings'));
     if (saved) settings = { ...settings, ...saved };
   } catch (e) {}
 
@@ -23,7 +23,7 @@
     contrastBox.checked = settings.contrast;
     navBox.checked = settings.simpleNav;
     try {
-      localStorage.setItem('a11y-settings', JSON.stringify(settings));
+      sessionStorage.setItem('a11y-settings', JSON.stringify(settings));
     } catch (e) {}
   }
 

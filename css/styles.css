@@ -654,3 +654,56 @@ body.simple-nav .decorative { display: none; }
 .flag-why { margin: .5rem 0 0 2.6rem; padding-left: .9rem; border-left: 4px solid var(--accent); }
 .flag-why[hidden] { display: none; }
 .shop.call { --logo: #3b4a6b; }
+
+/* ---------- 28. Your own phone, real-details guard, confidence question ---------- */
+/* Penny Mail: scan a QR code with your own phone */
+.app-setup { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+.app-steps { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: .4rem; }
+.app-qr-row { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+/* the QR code always sits on white with a quiet border, so phone cameras can read it in dark mode too */
+.qr-box { width: 13rem; max-width: 100%; aspect-ratio: 1; background: #fff; border: 1px solid #d0d4d9; border-radius: .6rem; padding: .4rem; flex: none; }
+.qr-box svg { display: block; width: 100%; height: 100%; }
+.qr-safe, .app-local, .guard-note, .conf-result { display: flex; gap: .6rem; align-items: flex-start; margin: 0; }
+.qr-safe { flex: 1 1 14rem; }
+.qr-safe .ico, .app-local .ico, .guard-note .ico, .conf-result .ico { width: 1.4rem; height: 1.4rem; flex: none; margin-top: .15rem; color: var(--good); }
+.app-local { background: var(--bg); border-radius: .6rem; padding: .7rem .9rem; font-size: .95rem; }
+.app-local .ico { color: var(--accent); }
+.app-more summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.app-url code { display: block; overflow-wrap: anywhere; background: var(--bg); padding: .5rem .7rem; border-radius: .4rem; font-size: .9rem; }
+.app-setup > .btn { align-self: flex-start; }
+/* the authenticator, on the learner's phone (phone.html) or on this screen */
+.auth-app { margin: 0; font-size: .85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.auth-code { margin: .3rem 0; font-family: var(--font-head); font-size: 2.6rem; font-weight: 700; letter-spacing: .12em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.auth-left { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.auth-mini { border: 2px solid var(--accent); border-radius: 1.2rem; padding: 1rem 1.25rem; max-width: 20rem; text-align: center; background: var(--surface); }
+.auth-mini-acc { margin: .2rem 0 0; font-weight: 700; }
+body.auth-page { min-height: 100vh; background: var(--bg); box-shadow: inset 0 0 0 6px var(--practice); }
+.auth-main { max-width: 26rem; margin: 0 auto; padding: 1.5rem 16px 3rem; }
+.auth-card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.4rem; padding: 1.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+.auth-card[hidden] { display: none; }
+.auth-title { font-size: 1.35rem; margin: 0; }
+.auth-title span { display: block; font-size: .95rem; color: var(--muted); font-family: var(--font-body); font-weight: 400; }
+.auth-code-wrap { position: relative; width: 15rem; height: 15rem; display: grid; place-items: center; margin: .5rem 0; }
+.auth-code-wrap .auth-code { font-size: 2.4rem; letter-spacing: .1em; }
+.auth-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.auth-ring circle { fill: none; stroke-width: 2.5; }
+.auth-ring-bg { stroke: var(--line); }
+.auth-ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.auth-help { margin: 0; }
+.auth-safe { background: var(--accent-soft); border-radius: .8rem; padding: .7rem .9rem; }
+.auth-safe p { margin: 0; }
+.auth-page .strip { position: static; }
+/* real-details guard */
+.guard-note { margin-top: .5rem; padding: .7rem .9rem; border-left: 4px solid var(--good); background: var(--good-soft); border-radius: .4rem; color: var(--ink); font-size: .95rem; max-width: 34rem; }
+/* confidence question */
+.conf-card { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 1.5rem; }
+.conf-card h3 { font-size: 1.15rem; margin-bottom: .4rem; }
+.conf-card:focus { outline: none; }
+.conf-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin: .4rem 0 .6rem; }
+.conf-opt { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .6rem .3rem; min-height: 4rem; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: .7rem; font: inherit; cursor: pointer; }
+.conf-opt b { font-family: var(--font-head); font-size: 1.3rem; }
+.conf-opt span { font-size: .85rem; text-align: center; }
+.conf-opt:hover { border-color: var(--accent); }
+@media (max-width: 520px) { .conf-scale { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.conf-result .ico { color: var(--accent); }
+.app-setup .stack > .btn { align-self: flex-start; }
