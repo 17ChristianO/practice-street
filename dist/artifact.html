@@ -934,11 +934,12 @@ body.simple-nav .decorative { display: none; }
   const PRACTICE = { name: "Pat Taylor", email: "pat.taylor@example.test", phone: "07700 900123", password: "TeapotBicycleCloud" };
 
   // ---------- Voice: ElevenLabs clips if present, browser voice otherwise ----------
-  let voiceOn = true, current = null, lastLine = "start", manifest = null, audioUnlocked = false;
+  let voiceOn = true, current = null, lastLine = "start", manifest = null, audioUnlocked = false, sayToken = 0;
   const clipCache = {};
   fetch("audio/manifest.json").then(r => r.ok ? r.json() : null).then(m => { manifest = m; }).catch(() => {});
   function stopVoice() {
-    if (current) { current.pause(); current = null; }
+    sayToken++;
+    if (current) { current.onended = null; current.pause(); current = null; }
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     $("#coach").classList.remove("talking");
   }
@@ -952,20 +953,26 @@ body.simple-nav .decorative { display: none; }
     $("#coach").classList.add("talking");
     speechSynthesis.speak(u);
   }
-  async function playClip(id, version, lineId = id) {
+  // Returns true when the line was handled (played, or replaced by a newer line), false to fall back.
+  async function playClip(id, version, lineId = id, token = sayToken) {
     if (!manifest || !manifest.lines || !manifest.lines.includes(id)) return false;
+    let a;
     try {
       if (!clipCache[id]) {
         const r = await fetch(`audio/${id}.mp3`); if (!r.ok) return false;
         clipCache[id] = URL.createObjectURL(await r.blob());
       }
-      if (version !== screenVersion || !voiceOn || lastLine !== lineId) return true;
-      const a = new Audio(clipCache[id]); current = a;
-      a.onended = () => $("#coach").classList.remove("talking");
+      if (token !== sayToken || version !== screenVersion || !voiceOn || lastLine !== lineId) return true;
+      if (current) { current.onended = null; current.pause(); }
+      a = new Audio(clipCache[id]); current = a;
+      a.onended = () => { if (current === a) { current = null; $("#coach").classList.remove("talking"); } };
       $("#coach").classList.add("talking");
       await a.play();
       return true;
-    } catch (e) { return false; }
+    } catch (e) {
+      // Stopped on purpose (a newer line, or the page was left): don't play it again another way
+      return token !== sayToken || current !== a || e?.name === "AbortError";
+    }
   }
   async function say(id, full) {
     if (soloOn() && !hintAsked) { lastLine = id; return; }
@@ -976,12 +983,13 @@ body.simple-nav .decorative { display: none; }
     $("#coach-text").textContent = full || !brief ? long : brief;
     more.textContent = "Tell me more"; more.hidden = !brief || !!full; more.setAttribute("aria-expanded", "false");
     moreText.hidden = true; moreText.textContent = long;
-    if (!voiceOn || !audioUnlocked) return;
-    const version = screenVersion;
+    if (!voiceOn || !audioUnlocked || document.hidden) return;
+    const version = screenVersion, token = sayToken;
+    const live = () => token === sayToken && voiceOn && version === screenVersion && lastLine === id;
     const clip = !full && brief ? "s_" + id : id;
-    let ok = await playClip(clip, version, id);
-    if (!ok && clip !== id && voiceOn && version === screenVersion && lastLine === id) ok = await playClip(id, version, id);
-    if (!ok && voiceOn && version === screenVersion && lastLine === id) browserSpeak(full || !brief ? long : brief);
+    let ok = await playClip(clip, version, id, token);
+    if (!ok && clip !== id && live()) ok = await playClip(id, version, id, token);
+    if (!ok && live()) browserSpeak(full || !brief ? long : brief);
   }
   $("#c-more").onclick = () => {
     audioUnlocked = true;
@@ -992,6 +1000,11 @@ body.simple-nav .decorative { display: none; }
   function toggleVoice() { voiceOn = !voiceOn; audioUnlocked = true; syncVoiceBtn(); voiceOn ? say(lastLine) : stopVoice(); }
   $("#c-voice").onclick = toggleVoice;
   document.addEventListener("pointerdown", () => { audioUnlocked = true; }, { once: true, capture: true });
+  let blurEl = null;
+  document.addEventListener("visibilitychange", () => { if (document.hidden && !$("#callphone")) stopVoice(); });
+  window.addEventListener("blur", () => { blurEl = document.activeElement; });
+  // Coaching on a box when it's focused, but not again when the window simply gets focus back
+  function sayOnFocus(el, line) { el.addEventListener("focus", () => { if (blurEl === el) { blurEl = null; return; } blurEl = null; if (lastLine !== line) say(line); }); }
 
   // ---------- Text size ----------
   const sizes = [1, 1.18, 1.36]; let sizeIdx = 0;
@@ -1288,7 +1301,7 @@ body.simple-nav .decorative { display: none; }
         </form></div>`;
       const f = $("#f");
       const fields = { "f-name": "f_name", "f-email": "f_email", "f-phone": "f_phone", "f-pass": "f_password" };
-      Object.entries(fields).forEach(([id, line]) => $("#" + id).addEventListener("focus", () => { if (lastLine !== line) say(line); }));
+      Object.entries(fields).forEach(([id, line]) => sayOnFocus($("#" + id), line));
       const pw = () => {
         const v = $("#f-pass").value, n = ($("#f-name").value.split(" ")[0] || "").toLowerCase();
         const r = { len: v.length >= 10, mix: /[A-Z]/.test(v), name: !n || n.length < 2 || !v.toLowerCase().includes(n) };
@@ -1740,7 +1753,7 @@ body.simple-nav .decorative { display: none; }
           </form>
         </div></div>`;
       later(() => { if (S.screen === "council_card" && hintSel === "#url") hintSel = "#pfill"; }, 4000);
-      $("#c-cvv").addEventListener("focus", () => { if (lastLine !== "council_cvv") say("council_cvv"); });
+      sayOnFocus($("#c-cvv"), "council_cvv");
       $("#pfill").onclick = async () => {
         for (const [id, val] of [["c-num", "4000 0012 3456 7899"], ["c-exp", "08/29"], ["c-cvv", "314"]]) { const el = $("#" + id); if (!el || !el.isConnected) return; el.value = ""; for (const ch of val) { if (!el.isConnected) return; el.value += ch; await new Promise(r => setTimeout(r, 22)); } }
         if (!$("#pf")) return;
@@ -2087,7 +2100,7 @@ body.simple-nav .decorative { display: none; }
       let done = false;
       const finish = () => { if (done) return; done = true; clearTimeout(safety); $("#callphone")?.classList.remove("speaking"); resolve(); };
       if (!voiceOn || !audioUnlocked) { done = true; resolve(); return; }
-      const safety = setTimeout(finish, line.text.length * 90 + 3000);
+      let safety = setTimeout(finish, line.text.length * 90 + 3000);
       $("#callphone")?.classList.add("speaking");
       const browser = () => {
         // no browser voices at all (some library PCs): captions only, so nobody waits for silence
@@ -2105,8 +2118,10 @@ body.simple-nav .decorative { display: none; }
       };
       if (callManifest?.lines?.includes(id)) {
         const a = new Audio(`audio/call_${id}.mp3`); callAudio = a;
-        a.onended = finish; a.onerror = browser;
-        a.play().catch(browser);
+        let fellBack = false; const fallback = () => { if (fellBack || done || callAudio !== a) return; fellBack = true; browser(); };
+        a.onended = finish; a.onerror = fallback;
+        a.onloadedmetadata = () => { if (done || !isFinite(a.duration)) return; clearTimeout(safety); safety = setTimeout(finish, a.duration * 1000 + 3000); };
+        a.play().catch(e => { if (e?.name !== "AbortError") fallback(); });
       } else browser();
     });
   }
