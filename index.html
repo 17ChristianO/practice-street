@@ -15,7 +15,8 @@
   <div class="strip-text"><strong>Practice mode.</strong> Nothing here is real, and nothing is saved.</div>
   <div class="tools">
     <button class="tool" id="t-home" type="button">Home</button>
-    <button class="tool" id="t-menu" type="button" aria-haspopup="dialog">Menu</button>
+    <button class="tool tool-privacy" id="t-privacy" type="button" aria-haspopup="dialog">Your privacy</button>
+    <button class="tool" id="t-menu" type="button" aria-haspopup="dialog">Settings and help</button>
   </div>
 </div>
 
@@ -38,7 +39,7 @@
         <p class="coach-more" id="coach-more" hidden></p>
       </div>
       <div class="coach-actions">
-        <button class="btn-small voice-btn" id="c-voice" type="button" aria-pressed="true">🔊 Voice on</button>
+        <button class="btn-small voice-btn" id="c-voice" type="button" aria-pressed="true">Voice on</button>
         <button class="btn-small" id="c-again" type="button">Repeat</button>
         <button class="btn-small" id="c-show" type="button">Show me where</button>
       </div>
@@ -291,7 +292,7 @@
     say(lastLine, true);
   };
   $("#c-again").onclick = () => { audioUnlocked = true; say(lastLine); };
-  function syncVoiceBtn() { const b = $("#c-voice"); b.setAttribute("aria-pressed", voiceOn); b.textContent = voiceOn ? "🔊 Voice on" : "🔇 Voice off"; }
+  function syncVoiceBtn() { const b = $("#c-voice"); b.setAttribute("aria-pressed", voiceOn); b.textContent = voiceOn ? "Voice on" : "Voice off"; }
   function toggleVoice() { voiceOn = !voiceOn; audioUnlocked = true; syncVoiceBtn(); voiceOn ? say(lastLine) : stopVoice(); }
   $("#c-voice").onclick = toggleVoice;
   document.addEventListener("pointerdown", () => { audioUnlocked = true; }, { once: true, capture: true });
@@ -1159,20 +1160,87 @@
   }
   function openMenu() {
     audioUnlocked = true;
-    sheet("Menu", `<div class="menu-list">
-      <button class="menu-item" id="mn-size" type="button"><span>Text size<small>Make the words bigger</small></span><span class="val">${sizeNames[sizeIdx]}</span></button>
+    sheet("Settings and help", `<div class="menu-list">
+      <button class="menu-item" id="mn-a11y" type="button"><span>Text size and contrast<small>Bigger words, high contrast, simple navigation</small></span><span class="val">→</span></button>
       <button class="menu-item" id="mn-voice" type="button"><span>Sam's voice<small>Hear the steps read out</small></span><span class="val">${voiceOn ? "On" : "Off"}</span></button>
-      <button class="menu-item" id="mn-privacy" type="button"><span>Your privacy<small>See what's held, and wipe it</small></span><span class="val">→</span></button>
+      <button class="menu-item" id="mn-how" type="button"><span>How Practice Street works<small>Sam, the pretend phone, and getting help</small></span><span class="val">→</span></button>
       <button class="menu-item" id="mn-helper" type="button"><span>Helper view<small>For a family member, tutor or volunteer</small></span><span class="val">→</span></button>
       <button class="menu-item" id="mn-badges" type="button"><span>My badges<small>What you've practised so far</small></span><span class="val">${S.badges.size}</span></button>
     </div>`);
-    $("#mn-size").onclick = () => { cycleSize(); $("#mn-size .val").textContent = sizeNames[sizeIdx]; };
+    $("#mn-a11y").onclick = () => { closeSheet(); const t = $("#a11y-toggle"), pnl = $("#a11y-panel"); if (pnl && pnl.hidden) t.click(); pnl?.querySelector("button, input")?.focus(); };
+    $("#mn-how").onclick = () => sheet("How Practice Street works", `<ul class="how-list">
+      <li><b>Everything is pretend.</b> The websites, the phone and the money are not real, so you can't break anything.</li>
+      <li><b>Sam guides you.</b> Read or listen to each step. Press Repeat to hear it again, or Tell me more for extra detail.</li>
+      <li><b>Stuck?</b> Press Show me where and Sam will highlight what to press next.</li>
+      <li><b>Made a mistake?</b> Use Back, or Retry this step. Earlier steps are kept.</li>
+      <li><b>Your privacy.</b> Nothing is saved. Press Your privacy at the top to see this, or wipe everything.</li>
+    </ul>`);
     $("#mn-voice").onclick = () => { toggleVoice(); $("#mn-voice .val").textContent = voiceOn ? "On" : "Off"; };
-    $("#mn-privacy").onclick = openPrivacy;
     $("#mn-helper").onclick = openHelper;
     $("#mn-badges").onclick = () => { closeSheet(); go("badges"); };
   }
   $("#t-menu").onclick = openMenu;
+  $("#t-privacy").onclick = openPrivacy;
+
+  // ---------- Icons: one line-icon set, always beside the words, hidden from screen readers ----------
+  const ICON_PATHS = {
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    sound: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/>',
+    mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+    repeat: '<path d="M4 12a8 8 0 0114-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 01-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
+    pointer: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    play: '<path d="M7 4l13 8-13 8z"/>',
+    wand: '<path d="M4 20L16 8"/><path d="M15 3v3M19 7h3M18 3.5l-1.5 1.5M20.5 10l-1.5-1.5"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>'
+  };
+  const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name]}</svg>`;
+  const ICON_BY_ID = {
+    "t-home": "home", "t-menu": "gear", "t-privacy": "shield", "c-again": "repeat", "c-show": "pointer", "c-more": "info",
+    "begin": "play", "sh-close": "x", "sh-wipe": "trash", "wipe": "trash", "decline": "x", "approve": "check",
+    "fill": "wand", "pfill": "wand", "m-fill": "wand", "np-fill": "wand", "peek": "eye", "m-peek": "eye",
+    "b-home": "home", "md-home": "home", "hp-home": "home", "step-back": "back", "step-retry": "repeat",
+    "see-badges": "award", "to-badges": "award", "md-badges": "award", "co-badges": "award", "hp-badges": "award", "bk-badges": "award",
+    "v-save": "lock", "m-check": "shield"
+  };
+  function iconFor(b) {
+    if (b.id === "c-voice") return b.getAttribute("aria-pressed") === "false" ? "mute" : "sound";
+    if (ICON_BY_ID[b.id]) return ICON_BY_ID[b.id];
+    if (b.classList.contains("brand") || b.classList.contains("svc-start")) {
+      const t = b.textContent.trim().toLowerCase();
+      if (/^(confirm|pay|create account|save|finish|sign in|turn on|find my)/.test(t)) return "check";
+      return "arrow";
+    }
+    return null;
+  }
+  function decorate(root) {
+    root.querySelectorAll("button").forEach(b => {
+      const name = iconFor(b); if (!name) return;
+      const cur = b.querySelector(":scope > .ico");
+      if (cur && cur.dataset.name === name) return;
+      cur?.remove();
+      b.insertAdjacentHTML("afterbegin", icon(name)); b.firstElementChild.dataset.name = name; b.classList.add("has-ico");
+    });
+  }
+  let decorating = false;
+  new MutationObserver(() => { if (decorating) return; decorating = true; decorate(document.body); decorating = false; })
+    .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-pressed"] });
+  decorate(document.body);
+  // The accessibility panel opens from Settings and help, so give it its own Done button
+  const a11yPanel = $("#a11y-panel");
+  if (a11yPanel && !$("#a11y-done")) {
+    a11yPanel.insertAdjacentHTML("beforeend", '<button id="a11y-done" type="button">Done</button>');
+    $("#a11y-done").onclick = () => $("#a11y-toggle").click();
+  }
 
   function render() {
     screenVersion++;

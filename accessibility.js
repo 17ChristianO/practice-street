@@ -16,7 +16,8 @@
   } catch (e) {}
 
   function apply() {
-    root.style.fontSize = settings.size + '%';
+    // The app's base size lives in --scale (see css/styles.css), so scale that instead of overriding it
+    root.style.setProperty('--scale', settings.size / 100);
     body.classList.toggle('high-contrast', settings.contrast);
     body.classList.toggle('simple-nav', settings.simpleNav);
     contrastBox.checked = settings.contrast;

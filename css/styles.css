@@ -394,8 +394,7 @@ mark { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
 /* "Show me where" needs a dark outline here, as yellow is hard to see on white */
 .svc-gov .hint-target { outline: 4px solid var(--ink) !important; box-shadow: 0 0 0 10px var(--svc-focus); }
 
-/* Text size is controlled by the root font size */
-html { font-size: 100%; }
+/* Text size is controlled by --scale on the root (accessibility.js sets it) */
 
 /* Settings button and panel */
 #a11y-toggle {
@@ -495,3 +494,21 @@ body.simple-nav .decorative { display: none; }
 /* ---------- 22. Practice navigation ---------- */
 .step-controls { display: flex; flex-wrap: wrap; gap: .6rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--line); }
 .step-controls p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .9rem; }
+
+/* ---------- 23. Icons, top-bar privacy button, settings ---------- */
+.ico { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+.has-ico { display: inline-flex; align-items: center; gap: .45em; }
+.tool .ico { width: 1.05em; height: 1.05em; }
+.tool-privacy { color: var(--good); border-color: var(--good); }
+.linkbtn.has-ico { display: inline-flex; }
+#a11y-toggle { display: none; }
+#a11y-panel { top: calc(env(safe-area-inset-top, 0px) + 4.5rem); bottom: auto; }
+.how-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .7rem; }
+@media (max-width: 600px) { .tool { padding: .35rem .6rem; font-size: .85rem; } }
+#a11y-panel { width: 22rem; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: 1.25rem; }
+#a11y-panel h2 { font-size: 1.15rem; }
+#a11y-panel .a11y-row [role="group"] { display: flex; gap: .4rem; }
+#a11y-panel button { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: .5rem; min-height: 2.6rem; font-weight: 700; }
+#a11y-panel input[type="checkbox"] { width: 1.3rem; height: 1.3rem; order: 2; }
+#a11y-done { background: var(--accent) !important; color: var(--accent-ink) !important; border-color: var(--accent) !important; margin-left: .5rem; }
+@media (max-width: 600px) { .tools { width: 100%; } .tools .tool { flex: 1; justify-content: center; } }
