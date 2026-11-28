@@ -571,6 +571,13 @@ body.simple-nav .decorative { display: none; }
   body:has(#phone-dock:not([hidden])) .stage { padding-bottom: 6rem; }
   body:has(#phone-dock:not([hidden])) .toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ---------- 26. Password tips beside "Make one for me" ---------- */
+.pw-tips { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1.1rem; }
+.pw-tips ul { margin: .4rem 0 .5rem; padding-left: 1.2rem; }
+.pw-tips li { margin: .25rem 0; }
+.pw-tips summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.pw-made:empty { display: none; }
 </style>
 
 <div class="strip" role="banner">
@@ -1011,6 +1018,31 @@ body.simple-nav .decorative { display: none; }
   function mailProgress(i) { return `<p class="progress">Step <b>${i + 1} of ${MAIL_STEPS.length}</b> · ${MAIL_STEPS[i]}</p>`; }
   const mailHead = `<div class="site-head"><div class="logo">PM</div><h2>Penny Mail<small>Free email for Practice Street</small></h2></div>`;
   const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
+  // "Make one for me": a new three-random-words password on every press
+  const PASS_WORDS = ("apple acorn anchor badger bakery banjo basket beacon blossom bramble bridge bucket button cabin camel candle canoe carrot castle cherry chimney cinema clover cobble comet copper cotton cradle crayon cricket crystal daisy dolphin donkey dragon falcon feather fiddle flannel forest fossil fountain garden ginger glider goblet granite guitar hammer harbour hazel hedgehog helmet honey island jacket jasmine jigsaw kettle kitten ladder lantern lemon lobster magnet mango marble meadow melon mitten monkey muffin nutmeg oyster paddle pebble pepper pickle pillow pirate planet pocket puddle puffin rabbit radish ribbon river rocket saddle salmon sandal saucer seaside shovel silver sparrow spider sponge spoon squirrel starfish sunset teapot thimble thunder tiger toffee tomato tractor trumpet tulip turnip velvet violin walnut window winter wizard yellow zebra").split(" ");
+  const cap = w => w[0].toUpperCase() + w.slice(1);
+  function makePassphrase(avoid = []) {
+    const pick = () => { const r = new Uint32Array(1); crypto.getRandomValues(r); return PASS_WORDS[r[0] % PASS_WORDS.length]; };
+    for (;;) {
+      const w = new Set(); while (w.size < 3) w.add(pick());
+      const p = [...w].map(cap).join("");
+      if (strength(p).score === 3 && !avoid.includes(p)) return p;
+    }
+  }
+  // Types a fresh passphrase into the box. Pressing again starts a new one.
+  let fillRun = 0;
+  async function fillPassphrase(input, onChange, avoid = []) {
+    const run = ++fillRun, p = makePassphrase([input.value, ...avoid]);
+    input.value = "";
+    for (const ch of p) { if (!input.isConnected || run !== fillRun) return; input.value += ch; onChange(); await new Promise(r => setTimeout(r, 30)); }
+    const note = input.closest(".field")?.querySelector(".pw-made"); if (note) note.textContent = "Made for you. Press Make one for me again for a different one.";
+  }
+  const pwTips = `<div class="pw-tips mt-h"><b>What makes a password strong</b><ul>
+      <li><b>Long beats complicated.</b> Three random words are long, and easy for you to remember.</li>
+      <li><b>Random.</b> Not names, birthdays, pets or places linked to you.</li>
+      <li><b>Different for every account,</b> so one leak can't open the others.</li>
+      <li><b>Let a password manager remember it,</b> so you don't have to.</li></ul>
+    <details><summary>Why does this work?</summary><p class="mt-h m-0b">Criminals use computers that try millions of common words, names and dates every second. Three random words make a very long password, so it would take those computers far too long to guess.</p></details></div>`;
   function strength(v) {
     const words = (v.match(/[A-Z][a-z]+/g) || []).length;
     const common = /password|123|qwerty|letmein|pat|taylor|19\d\d|20\d\d/i.test(v);
@@ -1346,7 +1378,7 @@ body.simple-nav .decorative { display: none; }
             <div class="row"><input class="grow" id="m-pass" type="password" autocomplete="new-password"><button class="btn ghost" id="m-peek" type="button">Show</button></div>
             <div class="meter" aria-hidden="true"><i id="meter-bar"></i></div><b id="meter-label" aria-live="polite"></b>
             <div class="mt-h row"><button class="btn helper" id="m-fill" type="button">Make one for me</button></div>
-            <details class="mt-h panel"><summary><b>Why not my birthday or pet's name?</b></summary><p class="mt-h m-0b">Criminals use computers that try millions of common words, names and dates every second. Three random words are long and easy for you to remember, but very hard for a computer to guess.</p></details></div>
+            <p class="pw-made help" aria-live="polite"></p>${pwTips}</div>
           <div><button class="btn brand" id="m-next" type="submit">Continue</button></div>
         </form></div>`;
       const u = $("#m-user"), showPw = () => { if ($("#pw-field").hidden && /^[a-z0-9.]{4,}$/i.test(u.value)) { $("#pw-field").hidden = false; hintSel = "#m-pass"; say("mail_pass"); } };
@@ -1356,7 +1388,7 @@ body.simple-nav .decorative { display: none; }
       const meter = () => { const st = strength(pw.value); $("#meter-bar").style.width = (st.score / 3 * 100) + "%"; $("#meter-bar").dataset.s = st.score; $("#meter-label").textContent = st.label; if (st.score === 3) hintSel = "#m-next"; return st; };
       pw.addEventListener("input", meter);
       $("#m-peek").onclick = () => { pw.type = pw.type === "password" ? "text" : "password"; $("#m-peek").textContent = pw.type === "password" ? "Show" : "Hide"; };
-      $("#m-fill").onclick = async () => { pw.type = "text"; $("#m-peek").textContent = "Hide"; pw.value = ""; for (const ch of "PuddleOrangeKettle") { if (!pw.isConnected) return; pw.value += ch; meter(); await new Promise(r => setTimeout(r, 30)); } };
+      $("#m-fill").onclick = () => { pw.type = "text"; $("#m-peek").textContent = "Hide"; fillPassphrase(pw, meter); };
       $("#mf").onsubmit = ev => {
         ev.preventDefault();
         if (!/^[a-z0-9.]{4,}$/i.test(u.value)) { $("#u-err").hidden = false; return; }
@@ -1496,12 +1528,12 @@ body.simple-nav .decorative { display: none; }
       site.innerHTML = `<div class="mail">${mailHead}${mailProgress(4)}
         <div class="result good">✓ It's you. Now make a new password.</div>
         <form id="npf" class="mt-1 stack" novalidate>
-          <div class="field"><label for="np">New password</label><span class="help">Three new random words. Don't reuse your old one.</span><input id="np" type="text" autocomplete="new-password"><div class="meter" aria-hidden="true"><i id="np-bar"></i></div><b id="np-label"></b></div>
+          <div class="field"><label for="np">New password</label><span class="help">Three new random words. Don't reuse your old one.</span><input id="np" type="text" autocomplete="new-password"><div class="meter" aria-hidden="true"><i id="np-bar"></i></div><b id="np-label" aria-live="polite"></b><p class="pw-made help" aria-live="polite"></p></div>
           <div class="row"><button class="btn helper" id="np-fill" type="button">Make one for me</button><button class="btn brand" type="submit" id="np-go">Save and sign in</button></div>
-        </form></div>`;
+        </form>${pwTips}</div>`;
       const np = $("#np"); const m = () => { const st = strength(np.value); $("#np-bar").style.width = (st.score / 3 * 100) + "%"; $("#np-bar").dataset.s = st.score; $("#np-label").textContent = st.label; if (st.score === 3) hintSel = "#np-go"; return st; };
       np.addEventListener("input", m);
-      $("#np-fill").onclick = async () => { helped(); np.value = ""; for (const ch of "LanternBiscuitMeadow") { if (!np.isConnected) return; np.value += ch; m(); await new Promise(r => setTimeout(r, 30)); } };
+      $("#np-fill").onclick = () => { helped(); fillPassphrase(np, m, [S.mail.pass]); };
       $("#npf").onsubmit = ev => { ev.preventDefault(); const st = m(); if (st.score < 3 || np.value === S.mail.pass) { noteWrong(); toast(np.value === S.mail.pass ? "Use a different password to your old one." : "Make it stronger: three random words."); return; } S.mail.pass = np.value; vaultPopup(() => { S.badges.add("recovered"); S.mailDone = true; go("mail_done"); }, true); };
       say("mail_newpass");
     },
