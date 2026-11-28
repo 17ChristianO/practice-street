@@ -545,22 +545,24 @@ body.simple-nav .decorative { display: none; }
 .svc-gov .solo-result { border-radius: 0; border-color: var(--line); border-left-color: var(--ink); }
 
 /* ---------- 25. Docked phone: pick it up to read a text ---------- */
-/* A real phone doesn't pop up by itself, so the pretend one sits docked at the side.
-   A new text shows a quiet note. No buzzing, no flashing. */
-.phone-dock { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 24; display: inline-flex; align-items: center; gap: .6rem; min-height: 3.4rem; padding: .55rem 1.1rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 6px 20px rgba(0,0,0,.12); font: inherit; font-weight: 700; cursor: pointer; }
-.phone-dock[hidden] { display: none; }
+/* A real phone doesn't pop up by itself, so the pretend one is docked at the top of the side column
+   (pinned to the bottom of the screen on phones and tablets). A new text shows a quiet note. No buzzing, no flashing. */
+.phone-dock { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 3.4rem; padding: .55rem 1.1rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+.phone-dock[hidden], .phone-dock[aria-expanded="true"] { display: none; }
 .phone-dock .ico { width: 1.4rem; height: 1.4rem; }
 .phone-dock .dock-new:empty { display: none; }
-.phone-dock .dock-new { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; color: var(--accent); }
+.phone-dock .dock-new { margin-left: auto; display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; color: var(--accent); }
 .phone-dock .dock-new::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--accent); }
 .phone-dock.has-new { border-color: var(--accent); }
-.phone-dock[aria-expanded="true"] { display: none; }
-#phone-wrap { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 25; width: min(20rem, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 1.8rem; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: .6rem; display: flex; flex-direction: column; gap: .6rem; }
+#phone-wrap { display: flex; flex-direction: column; gap: .6rem; }
 #phone-wrap[hidden] { display: none; }
-#phone-wrap .phone { max-width: none; }
 #phone-wrap .phone-screen { max-height: min(24rem, 55vh); }
 .phone-close { width: 100%; justify-content: center; }
-@media (max-width: 600px) { .phone-dock { left: 16px; right: 16px; justify-content: center; } #phone-wrap { right: 16px; left: 16px; width: auto; } }
-body:has(#phone-dock:not([hidden])) .stage { padding-bottom: 6rem; }
-body:has(#phone-dock:not([hidden])) .toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 #phone-wrap .sms:not(.new) { animation: none; }
+@media (max-width: 900px) {
+  .phone-dock { position: fixed; left: 16px; right: 16px; width: auto; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 24; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+  .phone-dock .dock-new { margin-left: 0; }
+  #phone-wrap { position: fixed; left: 16px; right: 16px; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 25; max-width: 22rem; margin-left: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 1.8rem; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: .6rem; }
+  body:has(#phone-dock:not([hidden])) .stage { padding-bottom: 6rem; }
+  body:has(#phone-dock:not([hidden])) .toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+}

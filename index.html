@@ -30,6 +30,16 @@
   </section>
 
   <aside class="side" aria-label="Your helpers">
+    <button id="phone-dock" class="phone-dock" type="button" hidden aria-expanded="false" aria-controls="phone-wrap"><span class="dock-label">Your phone</span><span class="dock-new" id="phone-new" aria-live="polite"></span></button>
+    <div id="phone-wrap" hidden role="dialog" aria-label="Your pretend phone">
+      <div class="phone" id="phone">
+        <div class="phone-top"><span id="clock">10:30</span><span>Practice phone</span><span>▮▮▮ 80%</span></div>
+        <div class="phone-screen" id="phone-screen" aria-live="polite">
+          <div class="phone-empty" id="phone-empty">Your pretend phone.<br>Text messages will appear here.</div>
+        </div>
+      </div>
+      <button class="btn ghost phone-close" id="phone-close" type="button">Put phone down</button>
+    </div>
     <div class="solo-coach" id="solo-coach" hidden>
       <p class="solo-coach-title">Trying it on your own</p>
       <p class="solo-status" id="solo-status"></p>
@@ -52,18 +62,8 @@
         <button class="btn-small" id="c-show" type="button">Show me where</button>
       </div>
     </div>
-    <div id="phone-wrap" hidden role="dialog" aria-label="Your pretend phone">
-      <div class="phone" id="phone">
-        <div class="phone-top"><span id="clock">10:30</span><span>Practice phone</span><span>▮▮▮ 80%</span></div>
-        <div class="phone-screen" id="phone-screen" aria-live="polite">
-          <div class="phone-empty" id="phone-empty">Your pretend phone.<br>Text messages will appear here.</div>
-        </div>
-      </div>
-      <button class="btn ghost phone-close" id="phone-close" type="button">Put phone down</button>
-    </div>
   </aside>
 </main>
-<button id="phone-dock" class="phone-dock" type="button" hidden aria-expanded="false" aria-controls="phone-wrap"><span class="dock-label">Your phone</span><span class="dock-new" id="phone-new" aria-live="polite"></span></button>
 <div id="toast" class="toast" hidden role="status"></div>
 
 <button id="a11y-toggle" aria-expanded="false" aria-controls="a11y-panel">
@@ -159,7 +159,7 @@
   "council_card": "This is the payment page. Before typing card details, always check the web address at the top, and look for the padlock. Then copy the numbers from the pretend card into the boxes. The yellow button can do it for you.",
   "council_cvv": "The security code is the three numbers on the back of your card. It's fine to type it here, but never give your PIN. No website ever needs your PIN.",
   "council_approve": "Look at your phone. Your bank wants to check it's really you paying. If the amount and the name are right, press Approve.",
-  "phone_new": "Your phone has a new message. Press Your phone, at the bottom of the screen, to pick it up and look. When you've finished, press Put phone down.",
+  "phone_new": "Your phone has a new message. Press the Your phone button to pick it up and look. When you've finished, press Put phone down.",
   "council_declined": "You pressed Decline, so the payment stopped. That's exactly right if you didn't recognise it. This time it's you paying, so let's try again.",
   "council_done": "Payment done! You've paid your council tax online. Keep the reference number in case you need it.",
   "help_intro": "This is the Help Point. Here we practise what to do if a scam does catch you out. It happens to clever, careful people every day, and acting quickly makes a big difference. Read Pat's story, then choose what Pat should do.",
@@ -1476,6 +1476,7 @@
 
   function render() {
     screenVersion++;
+    $("#phone-dock").classList.remove("hint-target");
     stopVoice();
     closeSheet();
     document.querySelectorAll(".vault").forEach(el => el.remove());
