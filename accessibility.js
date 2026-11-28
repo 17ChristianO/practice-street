@@ -1,4 +1,4 @@
-(function () {
+(git pulfunction () {
   const root = document.documentElement;
   const body = document.body;
   const toggle = document.getElementById('a11y-toggle');
